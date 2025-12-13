@@ -1,7 +1,5 @@
 import { View, Text, StyleSheet, SafeAreaView, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
-import { useMemo } from 'react';
-import { makeMutable } from 'react-native-reanimated';
-import Orb from '@/components/Orb';
+import MiniOrb from '@/components/MiniOrb';
 import { Brand, Spacing, BorderRadius } from '@/constants/theme';
 
 interface OnboardingLayoutProps {
@@ -33,13 +31,8 @@ export function OnboardingLayout({
   showSkip = false,
   onSkip,
 }: OnboardingLayoutProps) {
-  const intensity = useMemo(() => makeMutable(0.35), []);
-
   return (
     <View style={styles.container}>
-      <View style={styles.orbContainer}>
-        <Orb hue={orbHue} intensity={intensity} autoRotate={true} hueByIntensity={true} />
-      </View>
       <SafeAreaView style={styles.safeArea}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -93,7 +86,10 @@ export function OnboardingLayout({
             keyboardShouldPersistTaps="handled"
           >
             <View style={styles.titleContainer}>
-              <Text style={styles.title}>{title}</Text>
+              <View style={styles.titleRow}>
+                <Text style={styles.title}>{title}</Text>
+                <MiniOrb hue={orbHue} size={40} />
+              </View>
               {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
             </View>
 
@@ -127,10 +123,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Brand.background,
-  },
-  orbContainer: {
-    ...StyleSheet.absoluteFillObject,
-    opacity: 0.5,
   },
   safeArea: {
     flex: 1,
@@ -220,18 +212,25 @@ const styles = StyleSheet.create({
   titleContainer: {
     marginBottom: Spacing.xl,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    marginBottom: Spacing.sm,
+  },
   title: {
-    fontSize: 32,
+    flex: 1,
+    fontSize: 26,
     fontWeight: '800',
     letterSpacing: 2,
     color: Brand.text,
-    marginBottom: Spacing.sm,
   },
   subtitle: {
     fontSize: 16,
     fontWeight: '500',
     color: Brand.textSecondary,
     lineHeight: 24,
+    opacity: 0.8,
   },
   content: {
     flex: 1,

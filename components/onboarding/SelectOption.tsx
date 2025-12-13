@@ -28,7 +28,14 @@ export function SelectOption({
       ]}
       onPress={onPress}
     >
-      {icon && <Text style={styles.icon}>{icon}</Text>}
+      {/* Glow effect when selected */}
+      {selected && <View style={styles.glowOverlay} />}
+
+      {icon && (
+        <View style={[styles.iconContainer, selected && styles.iconContainerSelected]}>
+          <Text style={styles.icon}>{icon}</Text>
+        </View>
+      )}
       <View style={styles.textContainer}>
         <Text style={[styles.label, selected && styles.labelSelected]}>
           {label}
@@ -39,11 +46,9 @@ export function SelectOption({
           </Text>
         )}
       </View>
-      {selected && (
-        <View style={styles.checkmark}>
-          <Text style={styles.checkmarkText}>✓</Text>
-        </View>
-      )}
+      <View style={[styles.radioOuter, selected && styles.radioOuterSelected]}>
+        {selected && <View style={styles.radioInner} />}
+      </View>
     </Pressable>
   );
 }
@@ -52,61 +57,85 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: BorderRadius.lg,
-    paddingVertical: Spacing.md,
+    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: BorderRadius.xl,
+    paddingVertical: Spacing.md + 4,
     paddingHorizontal: Spacing.lg,
     gap: Spacing.md,
+    overflow: 'hidden',
   },
   containerCompact: {
-    paddingVertical: Spacing.sm + 2,
+    paddingVertical: Spacing.sm + 4,
     paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.lg,
   },
   containerSelected: {
-    backgroundColor: 'rgba(202, 255, 0, 0.1)',
+    backgroundColor: 'rgba(202, 255, 0, 0.08)',
     borderColor: Brand.primary,
+    borderWidth: 2,
   },
   containerPressed: {
     opacity: 0.8,
     transform: [{ scale: 0.98 }],
   },
+  glowOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(202, 255, 0, 0.05)',
+  },
+  iconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconContainerSelected: {
+    backgroundColor: 'rgba(202, 255, 0, 0.15)',
+  },
   icon: {
-    fontSize: 24,
+    fontSize: 26,
   },
   textContainer: {
     flex: 1,
   },
   label: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    letterSpacing: 2,
+    letterSpacing: 1.5,
     color: Brand.text,
   },
   labelSelected: {
     color: Brand.primary,
   },
   description: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '500',
     color: Brand.textSecondary,
-    marginTop: 2,
+    marginTop: 4,
   },
   descriptionSelected: {
     color: 'rgba(202, 255, 0, 0.7)',
   },
-  checkmark: {
+  radioOuter: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: Brand.primary,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkmarkText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#000000',
+  radioOuterSelected: {
+    borderColor: Brand.primary,
+    backgroundColor: 'rgba(202, 255, 0, 0.1)',
+  },
+  radioInner: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: Brand.primary,
   },
 });
