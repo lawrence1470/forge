@@ -10,8 +10,6 @@ interface ScheduleScreenProps {
   duration: WorkoutDuration | null;
   onFrequencyChange: (value: WorkoutFrequency) => void;
   onDurationChange: (value: WorkoutDuration) => void;
-  onNext: () => void;
-  onBack: () => void;
 }
 
 export function ScheduleScreen({
@@ -19,18 +17,11 @@ export function ScheduleScreen({
   duration,
   onFrequencyChange,
   onDurationChange,
-  onNext,
-  onBack,
 }: ScheduleScreenProps) {
   return (
     <OnboardingLayout
       title="YOUR SCHEDULE"
       subtitle="How often will you train?"
-      currentStep={3}
-      totalSteps={7}
-      onNext={onNext}
-      onBack={onBack}
-      nextDisabled={!frequency || !duration}
       orbHue={140}
     >
       <View style={styles.container}>

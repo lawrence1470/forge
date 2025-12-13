@@ -9,8 +9,6 @@ interface LimitationsScreenProps {
   otherText: string;
   onChange: (limitations: Limitation[]) => void;
   onOtherTextChange: (text: string) => void;
-  onNext: () => void;
-  onBack: () => void;
 }
 
 export function LimitationsScreen({
@@ -18,8 +16,6 @@ export function LimitationsScreen({
   otherText,
   onChange,
   onOtherTextChange,
-  onNext,
-  onBack,
 }: LimitationsScreenProps) {
   const handleSelect = (selected: Limitation) => {
     // If selecting 'none', clear all others
@@ -45,12 +41,6 @@ export function LimitationsScreen({
     <OnboardingLayout
       title="ANY LIMITATIONS?"
       subtitle="Help us customize workouts for you"
-      currentStep={7}
-      totalSteps={7}
-      onNext={onNext}
-      onBack={onBack}
-      nextDisabled={value.length === 0}
-      nextLabel="FINISH"
       orbHue={20}
     >
       <View style={styles.container}>

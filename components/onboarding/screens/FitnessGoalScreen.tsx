@@ -7,20 +7,13 @@ import { Spacing } from '@/constants/theme';
 interface FitnessGoalScreenProps {
   value: FitnessGoal | null;
   onChange: (value: FitnessGoal) => void;
-  onNext: () => void;
-  onBack: () => void;
 }
 
-export function FitnessGoalScreen({ value, onChange, onNext, onBack }: FitnessGoalScreenProps) {
+export function FitnessGoalScreen({ value, onChange }: FitnessGoalScreenProps) {
   return (
     <OnboardingLayout
       title="WHAT'S YOUR GOAL?"
       subtitle="Choose your primary fitness objective"
-      currentStep={1}
-      totalSteps={7}
-      onNext={onNext}
-      onBack={onBack}
-      nextDisabled={!value}
       orbHue={160}
     >
       <View style={styles.options}>

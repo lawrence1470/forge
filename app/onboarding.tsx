@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { View, Text, StyleSheet, SafeAreaView, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
 import { router } from 'expo-router';
 
 import {
@@ -11,6 +12,7 @@ import {
   BodyStatsScreen,
   LimitationsScreen,
 } from '@/components/onboarding/screens';
+import { OnboardingNav } from '@/components/onboarding/OnboardingNav';
 import {
   OnboardingData,
   DEFAULT_ONBOARDING_DATA,
@@ -25,6 +27,7 @@ import {
   WeightUnit,
 } from '@/types/onboarding';
 import { saveOnboardingData, setOnboardingComplete } from '@/lib/storage';
+import { Brand, Spacing } from '@/constants/theme';
 
 type OnboardingStep =
   | 'welcome'
@@ -47,6 +50,9 @@ const STEP_ORDER: OnboardingStep[] = [
   'limitations',
 ];
 
+// Total steps excluding welcome (welcome doesn't show nav)
+const TOTAL_NAV_STEPS = 6;
+
 export default function OnboardingScreen() {
   const [currentStep, setCurrentStep] = useState<OnboardingStep>('welcome');
   const [data, setData] = useState<OnboardingData>(DEFAULT_ONBOARDING_DATA);
@@ -56,6 +62,8 @@ export default function OnboardingScreen() {
   const [targetWeightInput, setTargetWeightInput] = useState('');
 
   const currentStepIndex = STEP_ORDER.indexOf(currentStep);
+  // Nav step is 1-based and excludes welcome screen
+  const navStep = currentStepIndex; // welcome=0, fitness_goal=1, etc.
 
   const goToNextStep = () => {
     const nextIndex = currentStepIndex + 1;
@@ -97,102 +105,220 @@ export default function OnboardingScreen() {
     setData((prev) => ({ ...prev, [key]: value }));
   };
 
-  // Render current step
-  switch (currentStep) {
-    case 'welcome':
-      return <WelcomeScreen onNext={goToNextStep} />;
+  // Check if we can proceed (validation per step)
+  const canProceed = (): boolean => {
+    switch (currentStep) {
+      case 'welcome':
+        return true;
+      case 'fitness_goal':
+        return !!data.fitnessGoal;
+      case 'experience':
+        return !!data.experienceLevel && !!data.ageRange;
+      case 'schedule':
+        return !!data.workoutFrequency && !!data.workoutDuration;
+      case 'equipment':
+        return data.equipment.length > 0;
+      case 'focus_areas':
+        return data.focusAreas.length > 0;
+      case 'body_stats':
+        return true; // Optional
+      case 'limitations':
+        return true; // Optional
+      default:
+        return true;
+    }
+  };
 
-    case 'fitness_goal':
-      return (
-        <FitnessGoalScreen
-          value={data.fitnessGoal}
-          onChange={(value: FitnessGoal) => updateData('fitnessGoal', value)}
-          onNext={goToNextStep}
-          onBack={goToPreviousStep}
-        />
-      );
-
-    case 'experience':
-      return (
-        <ExperienceScreen
-          experienceLevel={data.experienceLevel}
-          ageRange={data.ageRange}
-          onExperienceChange={(value: ExperienceLevel) =>
-            updateData('experienceLevel', value)
-          }
-          onAgeChange={(value: AgeRange) => updateData('ageRange', value)}
-          onNext={goToNextStep}
-          onBack={goToPreviousStep}
-        />
-      );
-
-    case 'schedule':
-      return (
-        <ScheduleScreen
-          frequency={data.workoutFrequency}
-          duration={data.workoutDuration}
-          onFrequencyChange={(value: WorkoutFrequency) =>
-            updateData('workoutFrequency', value)
-          }
-          onDurationChange={(value: WorkoutDuration) =>
-            updateData('workoutDuration', value)
-          }
-          onNext={goToNextStep}
-          onBack={goToPreviousStep}
-        />
-      );
-
-    case 'equipment':
-      return (
-        <EquipmentScreen
-          value={data.equipment}
-          onChange={(equipment: Equipment[]) => updateData('equipment', equipment)}
-          onNext={goToNextStep}
-          onBack={goToPreviousStep}
-        />
-      );
-
-    case 'focus_areas':
-      return (
-        <FocusAreasScreen
-          value={data.focusAreas}
-          onChange={(areas: FocusArea[]) => updateData('focusAreas', areas)}
-          onNext={goToNextStep}
-          onBack={goToPreviousStep}
-        />
-      );
-
-    case 'body_stats':
-      return (
-        <BodyStatsScreen
-          currentWeight={currentWeightInput}
-          targetWeight={targetWeightInput}
-          weightUnit={data.weightUnit}
-          onCurrentWeightChange={setCurrentWeightInput}
-          onTargetWeightChange={setTargetWeightInput}
-          onUnitChange={(unit: WeightUnit) => updateData('weightUnit', unit)}
-          onNext={goToNextStep}
-          onBack={goToPreviousStep}
-        />
-      );
-
-    case 'limitations':
-      return (
-        <LimitationsScreen
-          value={data.limitations}
-          otherText={data.limitationsOther}
-          onChange={(limitations: Limitation[]) =>
-            updateData('limitations', limitations)
-          }
-          onOtherTextChange={(text: string) =>
-            updateData('limitationsOther', text)
-          }
-          onNext={handleComplete}
-          onBack={goToPreviousStep}
-        />
-      );
-
-    default:
-      return <WelcomeScreen onNext={goToNextStep} />;
+  // Welcome screen has its own layout
+  if (currentStep === 'welcome') {
+    return <WelcomeScreen onNext={goToNextStep} />;
   }
+
+  // Render content based on current step
+  const renderContent = () => {
+    switch (currentStep) {
+      case 'fitness_goal':
+        return (
+          <FitnessGoalScreen
+            value={data.fitnessGoal}
+            onChange={(value: FitnessGoal) => updateData('fitnessGoal', value)}
+          />
+        );
+
+      case 'experience':
+        return (
+          <ExperienceScreen
+            experienceLevel={data.experienceLevel}
+            ageRange={data.ageRange}
+            onExperienceChange={(value: ExperienceLevel) =>
+              updateData('experienceLevel', value)
+            }
+            onAgeChange={(value: AgeRange) => updateData('ageRange', value)}
+          />
+        );
+
+      case 'schedule':
+        return (
+          <ScheduleScreen
+            frequency={data.workoutFrequency}
+            duration={data.workoutDuration}
+            onFrequencyChange={(value: WorkoutFrequency) =>
+              updateData('workoutFrequency', value)
+            }
+            onDurationChange={(value: WorkoutDuration) =>
+              updateData('workoutDuration', value)
+            }
+          />
+        );
+
+      case 'equipment':
+        return (
+          <EquipmentScreen
+            value={data.equipment}
+            onChange={(equipment: Equipment[]) => updateData('equipment', equipment)}
+          />
+        );
+
+      case 'focus_areas':
+        return (
+          <FocusAreasScreen
+            value={data.focusAreas}
+            onChange={(areas: FocusArea[]) => updateData('focusAreas', areas)}
+          />
+        );
+
+      case 'body_stats':
+        return (
+          <BodyStatsScreen
+            currentWeight={currentWeightInput}
+            targetWeight={targetWeightInput}
+            weightUnit={data.weightUnit}
+            onCurrentWeightChange={setCurrentWeightInput}
+            onTargetWeightChange={setTargetWeightInput}
+            onUnitChange={(unit: WeightUnit) => updateData('weightUnit', unit)}
+          />
+        );
+
+      case 'limitations':
+        return (
+          <LimitationsScreen
+            value={data.limitations}
+            otherText={data.limitationsOther}
+            onChange={(limitations: Limitation[]) =>
+              updateData('limitations', limitations)
+            }
+            onOtherTextChange={(text: string) =>
+              updateData('limitationsOther', text)
+            }
+          />
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  const isLastStep = currentStep === 'limitations';
+
+  return (
+    <View style={styles.container}>
+      <SafeAreaView style={styles.safeArea}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.keyboardView}
+        >
+          {/* Header - persistent */}
+          <View style={styles.header}>
+            <Text style={styles.logo}>FORGE</Text>
+          </View>
+
+          {/* Step Navigation - persistent, animates on step change */}
+          <OnboardingNav
+            currentStep={navStep}
+            totalSteps={TOTAL_NAV_STEPS}
+            onBack={currentStepIndex > 1 ? goToPreviousStep : undefined}
+          />
+
+          {/* Content - changes per step */}
+          <View style={styles.content}>
+            {renderContent()}
+          </View>
+
+          {/* Footer - persistent */}
+          <View style={styles.footer}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.continueButton,
+                !canProceed() && styles.continueButtonDisabled,
+                pressed && canProceed() && styles.buttonPressed,
+              ]}
+              onPress={isLastStep ? handleComplete : goToNextStep}
+              disabled={!canProceed()}
+            >
+              <Text style={[
+                styles.continueButtonText,
+                !canProceed() && styles.continueButtonTextDisabled,
+              ]}>
+                {isLastStep ? 'FINISH' : 'CONTINUE'}
+              </Text>
+            </Pressable>
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Brand.background,
+  },
+  safeArea: {
+    flex: 1,
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  header: {
+    alignItems: 'center',
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.xs,
+  },
+  logo: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: Brand.text,
+    letterSpacing: 4,
+    opacity: 0.9,
+  },
+  content: {
+    flex: 1,
+  },
+  footer: {
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.lg,
+  },
+  continueButton: {
+    backgroundColor: Brand.primary,
+    borderRadius: 12,
+    paddingVertical: Spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  continueButtonDisabled: {
+    backgroundColor: '#333',
+  },
+  buttonPressed: {
+    opacity: 0.8,
+  },
+  continueButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 2,
+    color: '#000',
+  },
+  continueButtonTextDisabled: {
+    color: '#666',
+  },
+});

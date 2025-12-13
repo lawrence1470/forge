@@ -11,8 +11,6 @@ interface BodyStatsScreenProps {
   onCurrentWeightChange: (value: string) => void;
   onTargetWeightChange: (value: string) => void;
   onUnitChange: (unit: WeightUnit) => void;
-  onNext: () => void;
-  onBack: () => void;
 }
 
 export function BodyStatsScreen({
@@ -22,22 +20,12 @@ export function BodyStatsScreen({
   onCurrentWeightChange,
   onTargetWeightChange,
   onUnitChange,
-  onNext,
-  onBack,
 }: BodyStatsScreenProps) {
-  // Allow continuing even with empty values since these are optional
   return (
     <OnboardingLayout
       title="BODY STATS"
-      subtitle="Track your starting point and goal"
-      currentStep={6}
-      totalSteps={7}
-      onNext={onNext}
-      onBack={onBack}
-      nextDisabled={false}
+      subtitle="Track your starting point and goal (optional)"
       orbHue={60}
-      showSkip={true}
-      onSkip={onNext}
     >
       <View style={styles.container}>
         <NumberInput

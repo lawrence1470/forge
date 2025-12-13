@@ -7,11 +7,9 @@ import { Brand, Spacing } from '@/constants/theme';
 interface EquipmentScreenProps {
   value: Equipment[];
   onChange: (equipment: Equipment[]) => void;
-  onNext: () => void;
-  onBack: () => void;
 }
 
-export function EquipmentScreen({ value, onChange, onNext, onBack }: EquipmentScreenProps) {
+export function EquipmentScreen({ value, onChange }: EquipmentScreenProps) {
   const handleSelect = (selected: string) => {
     const equipment = selected as Equipment;
     if (value.includes(equipment)) {
@@ -25,11 +23,6 @@ export function EquipmentScreen({ value, onChange, onNext, onBack }: EquipmentSc
     <OnboardingLayout
       title="YOUR EQUIPMENT"
       subtitle="Select all equipment you have access to"
-      currentStep={4}
-      totalSteps={7}
-      onNext={onNext}
-      onBack={onBack}
-      nextDisabled={value.length === 0}
       orbHue={260}
     >
       <View style={styles.container}>

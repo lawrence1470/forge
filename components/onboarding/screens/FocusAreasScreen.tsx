@@ -7,11 +7,9 @@ import { Brand, Spacing } from '@/constants/theme';
 interface FocusAreasScreenProps {
   value: FocusArea[];
   onChange: (areas: FocusArea[]) => void;
-  onNext: () => void;
-  onBack: () => void;
 }
 
-export function FocusAreasScreen({ value, onChange, onNext, onBack }: FocusAreasScreenProps) {
+export function FocusAreasScreen({ value, onChange }: FocusAreasScreenProps) {
   const handleSelect = (selected: string) => {
     const area = selected as FocusArea;
     if (value.includes(area)) {
@@ -25,11 +23,6 @@ export function FocusAreasScreen({ value, onChange, onNext, onBack }: FocusAreas
     <OnboardingLayout
       title="FOCUS AREAS"
       subtitle="What do you want to prioritize?"
-      currentStep={5}
-      totalSteps={7}
-      onNext={onNext}
-      onBack={onBack}
-      nextDisabled={value.length === 0}
       orbHue={300}
     >
       <View style={styles.container}>

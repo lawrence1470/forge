@@ -10,8 +10,6 @@ interface ExperienceScreenProps {
   ageRange: AgeRange | null;
   onExperienceChange: (value: ExperienceLevel) => void;
   onAgeChange: (value: AgeRange) => void;
-  onNext: () => void;
-  onBack: () => void;
 }
 
 export function ExperienceScreen({
@@ -19,18 +17,11 @@ export function ExperienceScreen({
   ageRange,
   onExperienceChange,
   onAgeChange,
-  onNext,
-  onBack,
 }: ExperienceScreenProps) {
   return (
     <OnboardingLayout
       title="ABOUT YOU"
       subtitle="Tell us about your fitness background"
-      currentStep={2}
-      totalSteps={7}
-      onNext={onNext}
-      onBack={onBack}
-      nextDisabled={!experienceLevel || !ageRange}
       orbHue={200}
     >
       <View style={styles.container}>
