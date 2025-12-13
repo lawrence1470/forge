@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,15 +10,26 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Dimensions,
 } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
 import { router } from 'expo-router';
-import { makeMutable } from 'react-native-reanimated';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  withDelay,
+  makeMutable,
+  Easing,
+} from 'react-native-reanimated';
 import { supabase } from '@/lib/supabase';
 import { Brand, Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { BackButton } from '@/components/BackButton';
 import Orb from '@/components/Orb';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+const BOTTOM_SHEET_HEIGHT = 380;
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -31,7 +42,25 @@ export default function AuthScreen() {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [magicLinkSent, setMagicLinkSent] = useState(false);
-  const orbIntensity = useMemo(() => makeMutable(0.3), []);
+  const orbIntensity = useMemo(() => makeMutable(0.4), []);
+
+  // Bottom sheet animation
+  const bottomSheetY = useSharedValue(BOTTOM_SHEET_HEIGHT);
+
+  useEffect(() => {
+    // Animate bottom sheet up on mount with smooth easing
+    bottomSheetY.value = withDelay(
+      200,
+      withTiming(0, {
+        duration: 500,
+        easing: Easing.out(Easing.cubic),
+      })
+    );
+  }, []);
+
+  const bottomSheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: bottomSheetY.value }],
+  }));
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
@@ -104,16 +133,13 @@ export default function AuthScreen() {
   if (magicLinkSent) {
     return (
       <View style={styles.container}>
-        <View style={styles.orbContainer}>
-          <Orb hue={160} intensity={orbIntensity} autoRotate={true} hueByIntensity={true} />
-        </View>
         <SafeAreaView style={styles.safeArea}>
           <View style={styles.header}>
             <BackButton onPress={() => setMagicLinkSent(false)} />
             <Text style={styles.logo}>FORGE</Text>
             <View style={styles.headerSpacer} />
           </View>
-          <View style={styles.content}>
+          <View style={styles.magicLinkContent}>
             <View style={styles.iconContainer}>
               <View style={styles.iconRing}>
                 <Text style={styles.checkIcon}>✉️</Text>
@@ -184,25 +210,39 @@ export default function AuthScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.orbContainer}>
-        <Orb hue={200} intensity={orbIntensity} autoRotate={true} hueByIntensity={true} />
-      </View>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.header}>
           <BackButton />
           <Text style={styles.logo}>FORGE</Text>
           <View style={styles.headerSpacer} />
         </View>
+
+        {/* Title section with orb behind it */}
+        <View style={styles.titleSection}>
+          <View style={styles.orbWrapper}>
+            <Orb
+              hue={120}
+              intensity={orbIntensity}
+              autoRotate={true}
+              hueByIntensity={true}
+              width={320}
+              height={320}
+            />
+          </View>
+          <Text style={styles.eyebrow}>YOUR PLAN IS READY</Text>
+          <Text style={styles.title}>Unlock Your{'\n'}Workout Plan</Text>
+          <Text style={styles.subtitle}>
+            Sign in to see your personalized training program built just for you
+          </Text>
+        </View>
+
+        {/* Animated bottom sheet */}
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.keyboardView}
+          style={styles.keyboardAvoid}
         >
-          <View style={styles.content}>
-            <Text style={styles.heroEmoji}>🏋️</Text>
-            <Text style={styles.title}>Join Forge</Text>
-            <Text style={styles.subtitle}>
-              Track workouts, crush PRs, build strength
-            </Text>
+          <Animated.View style={[styles.bottomSheet, bottomSheetStyle]}>
+            <View style={styles.bottomSheetHandle} />
 
             <Pressable
               style={({ pressed }) => [
@@ -214,7 +254,7 @@ export default function AuthScreen() {
               disabled={isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator color={Brand.text} />
+                <ActivityIndicator color="#1A1A1A" />
               ) : (
                 <>
                   <Text style={styles.googleIcon}>G</Text>
@@ -233,7 +273,7 @@ export default function AuthScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Enter your email"
-                placeholderTextColor={Brand.textTertiary}
+                placeholderTextColor="#999999"
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -261,7 +301,7 @@ export default function AuthScreen() {
             <Text style={styles.terms}>
               By continuing, you agree to our Terms of Service and Privacy Policy
             </Text>
-          </View>
+          </Animated.View>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
@@ -273,9 +313,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Brand.background,
   },
-  orbContainer: {
-    ...StyleSheet.absoluteFillObject,
-    opacity: 0.4,
+  magicLinkContent: {
+    flex: 1,
+    paddingHorizontal: Spacing.xl,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   safeArea: {
     flex: 1,
@@ -296,38 +338,66 @@ const styles = StyleSheet.create({
   headerSpacer: {
     width: 44,
   },
-  keyboardView: {
-    flex: 1,
+  keyboardAvoid: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
   },
-  content: {
+  titleSection: {
     flex: 1,
-    paddingHorizontal: Spacing.xl,
-    justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.lg,
+    position: 'relative',
   },
-  heroEmoji: {
-    fontSize: 64,
+  orbWrapper: {
+    position: 'absolute',
+    top: 0,
+    opacity: 0.5,
+  },
+  bottomSheet: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.xxl,
+  },
+  bottomSheetHandle: {
+    width: 40,
+    height: 4,
+    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+    borderRadius: 2,
+    alignSelf: 'center',
     marginBottom: Spacing.lg,
+  },
+  eyebrow: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 2,
+    color: Brand.primary,
+    marginBottom: Spacing.sm,
   },
   title: {
     ...Typography.displayMedium,
     color: Brand.text,
     textAlign: 'center',
+    lineHeight: 44,
   },
   subtitle: {
     ...Typography.bodyLarge,
     color: Brand.textSecondary,
     textAlign: 'center',
     marginTop: Spacing.sm,
-    marginBottom: Spacing.xxl,
   },
   googleButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: 'rgba(0, 0, 0, 0.15)',
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
     borderRadius: BorderRadius.full,
@@ -341,7 +411,7 @@ const styles = StyleSheet.create({
   },
   googleButtonText: {
     ...Typography.labelLarge,
-    color: Brand.text,
+    color: '#1A1A1A',
   },
   buttonPressed: {
     opacity: 0.8,
@@ -354,16 +424,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    marginVertical: Spacing.xl,
+    marginVertical: Spacing.lg,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
   },
   dividerText: {
     ...Typography.bodySmall,
-    color: Brand.textTertiary,
+    color: '#888888',
     paddingHorizontal: Spacing.md,
   },
   emailSection: {
@@ -371,14 +441,14 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   input: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: '#F5F5F5',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: 'rgba(0, 0, 0, 0.1)',
     borderRadius: BorderRadius.lg,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     ...Typography.bodyMedium,
-    color: Brand.text,
+    color: '#1A1A1A',
   },
   primaryButton: {
     backgroundColor: Brand.primary,
@@ -412,9 +482,9 @@ const styles = StyleSheet.create({
   },
   terms: {
     ...Typography.labelSmall,
-    color: Brand.textTertiary,
+    color: '#888888',
     textAlign: 'center',
-    marginTop: Spacing.xl,
+    marginTop: Spacing.lg,
     lineHeight: 18,
   },
   // Magic link sent screen styles
