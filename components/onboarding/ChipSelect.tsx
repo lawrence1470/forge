@@ -1,10 +1,12 @@
 import { Pressable, Text, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Brand, Spacing, BorderRadius } from '@/constants/theme';
+import type { IconName } from '@/types/onboarding';
 
 interface ChipOption {
   value: string;
   label: string;
-  icon?: string;
+  icon?: IconName;
 }
 
 interface ChipSelectProps {
@@ -50,7 +52,13 @@ export function ChipSelect({
             ]}
             onPress={() => handlePress(option.value)}
           >
-            {option.icon && <Text style={styles.icon}>{option.icon}</Text>}
+            {option.icon && (
+              <Ionicons
+                name={option.icon}
+                size={16}
+                color={isSelected ? Brand.primary : Brand.textSecondary}
+              />
+            )}
             <Text style={[styles.label, isSelected && styles.labelSelected]}>
               {option.label}
             </Text>
@@ -85,9 +93,6 @@ const styles = StyleSheet.create({
   chipPressed: {
     opacity: 0.8,
     transform: [{ scale: 0.96 }],
-  },
-  icon: {
-    fontSize: 16,
   },
   label: {
     fontSize: 12,

@@ -94,13 +94,16 @@ export const DEFAULT_ONBOARDING_DATA: OnboardingData = {
   limitationsOther: '',
 };
 
+// Icon type for vector icons
+export type IconName = keyof typeof import('@expo/vector-icons/Ionicons').default.glyphMap;
+
 // Option configurations for UI
-export const FITNESS_GOAL_OPTIONS: { value: FitnessGoal; label: string; icon: string }[] = [
-  { value: 'build_muscle', label: 'BUILD MUSCLE', icon: '💪' },
-  { value: 'lose_weight', label: 'LOSE WEIGHT', icon: '🔥' },
-  { value: 'get_stronger', label: 'GET STRONGER', icon: '🏋️' },
-  { value: 'stay_active', label: 'STAY ACTIVE', icon: '⚡' },
-  { value: 'endurance', label: 'IMPROVE ENDURANCE', icon: '🫀' },
+export const FITNESS_GOAL_OPTIONS: { value: FitnessGoal; label: string; icon: IconName }[] = [
+  { value: 'build_muscle', label: 'BUILD MUSCLE', icon: 'barbell-outline' },
+  { value: 'lose_weight', label: 'LOSE WEIGHT', icon: 'flame-outline' },
+  { value: 'get_stronger', label: 'GET STRONGER', icon: 'fitness-outline' },
+  { value: 'stay_active', label: 'STAY ACTIVE', icon: 'flash-outline' },
+  { value: 'endurance', label: 'IMPROVE ENDURANCE', icon: 'heart-outline' },
 ];
 
 export const EXPERIENCE_LEVEL_OPTIONS: { value: ExperienceLevel; label: string; description: string }[] = [
@@ -130,32 +133,32 @@ export const WORKOUT_DURATION_OPTIONS: { value: WorkoutDuration; label: string }
   { value: '90+', label: '90+ MIN' },
 ];
 
-export const EQUIPMENT_OPTIONS: { value: Equipment; label: string; icon: string }[] = [
-  { value: 'full_gym', label: 'FULL GYM', icon: '🏢' },
-  { value: 'dumbbells', label: 'DUMBBELLS', icon: '🏋️' },
-  { value: 'barbell', label: 'BARBELL & RACK', icon: '🔩' },
-  { value: 'kettlebells', label: 'KETTLEBELLS', icon: '⚫' },
-  { value: 'resistance_bands', label: 'BANDS', icon: '〰️' },
-  { value: 'pullup_bar', label: 'PULL-UP BAR', icon: '📊' },
-  { value: 'bodyweight', label: 'BODYWEIGHT', icon: '🙆' },
+export const EQUIPMENT_OPTIONS: { value: Equipment; label: string; icon: IconName }[] = [
+  { value: 'full_gym', label: 'FULL GYM', icon: 'business-outline' },
+  { value: 'dumbbells', label: 'DUMBBELLS', icon: 'barbell-outline' },
+  { value: 'barbell', label: 'BARBELL & RACK', icon: 'fitness-outline' },
+  { value: 'kettlebells', label: 'KETTLEBELLS', icon: 'disc-outline' },
+  { value: 'resistance_bands', label: 'BANDS', icon: 'infinite-outline' },
+  { value: 'pullup_bar', label: 'PULL-UP BAR', icon: 'remove-outline' },
+  { value: 'bodyweight', label: 'BODYWEIGHT', icon: 'body-outline' },
 ];
 
-export const FOCUS_AREA_OPTIONS: { value: FocusArea; label: string; icon: string }[] = [
-  { value: 'upper_body', label: 'UPPER BODY', icon: '💪' },
-  { value: 'lower_body', label: 'LOWER BODY', icon: '🦵' },
-  { value: 'core', label: 'CORE', icon: '🎯' },
-  { value: 'full_body', label: 'FULL BODY', icon: '🏃' },
-  { value: 'back', label: 'BACK', icon: '🔙' },
-  { value: 'arms', label: 'ARMS', icon: '💪' },
-  { value: 'chest', label: 'CHEST', icon: '🫁' },
-  { value: 'shoulders', label: 'SHOULDERS', icon: '🤷' },
+export const FOCUS_AREA_OPTIONS: { value: FocusArea; label: string; icon: IconName }[] = [
+  { value: 'upper_body', label: 'UPPER BODY', icon: 'body-outline' },
+  { value: 'lower_body', label: 'LOWER BODY', icon: 'footsteps-outline' },
+  { value: 'core', label: 'CORE', icon: 'radio-button-on-outline' },
+  { value: 'full_body', label: 'FULL BODY', icon: 'accessibility-outline' },
+  { value: 'back', label: 'BACK', icon: 'arrow-back-outline' },
+  { value: 'arms', label: 'ARMS', icon: 'hand-left-outline' },
+  { value: 'chest', label: 'CHEST', icon: 'shield-outline' },
+  { value: 'shoulders', label: 'SHOULDERS', icon: 'man-outline' },
 ];
 
-export const LIMITATION_OPTIONS: { value: Limitation; label: string; icon: string }[] = [
-  { value: 'none', label: 'NO LIMITATIONS', icon: '✅' },
-  { value: 'back', label: 'BACK ISSUES', icon: '🔙' },
-  { value: 'knee', label: 'KNEE PROBLEMS', icon: '🦵' },
-  { value: 'shoulder', label: 'SHOULDER INJURY', icon: '🤕' },
-  { value: 'wrist', label: 'WRIST/HAND', icon: '✋' },
-  { value: 'other', label: 'OTHER', icon: '📝' },
+export const LIMITATION_OPTIONS: { value: Limitation; label: string; icon: IconName }[] = [
+  { value: 'none', label: 'NO LIMITATIONS', icon: 'checkmark-circle-outline' },
+  { value: 'back', label: 'BACK ISSUES', icon: 'body-outline' },
+  { value: 'knee', label: 'KNEE PROBLEMS', icon: 'footsteps-outline' },
+  { value: 'shoulder', label: 'SHOULDER INJURY', icon: 'alert-circle-outline' },
+  { value: 'wrist', label: 'WRIST/HAND', icon: 'hand-left-outline' },
+  { value: 'other', label: 'OTHER', icon: 'create-outline' },
 ];

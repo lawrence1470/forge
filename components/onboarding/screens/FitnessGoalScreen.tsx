@@ -40,6 +40,6 @@ export function FitnessGoalScreen({ value, onChange, onNext, onBack }: FitnessGo
 
 const styles = StyleSheet.create({
   options: {
-    gap: Spacing.md,
+    gap: Spacing.sm,
   },
 });
