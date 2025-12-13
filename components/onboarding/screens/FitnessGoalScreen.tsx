@@ -14,7 +14,7 @@ export function FitnessGoalScreen({ value, onChange }: FitnessGoalScreenProps) {
     <OnboardingLayout
       title="WHAT'S YOUR GOAL?"
       subtitle="Choose your primary fitness objective"
-      orbHue={160}
+      orbHue={280}
     >
       <View style={styles.options}>
         {FITNESS_GOAL_OPTIONS.map((option) => (

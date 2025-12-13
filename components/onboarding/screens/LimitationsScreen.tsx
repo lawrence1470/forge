@@ -41,7 +41,7 @@ export function LimitationsScreen({
     <OnboardingLayout
       title="ANY LIMITATIONS?"
       subtitle="Help us customize workouts for you"
-      orbHue={20}
+      orbHue={72}
     >
       <View style={styles.container}>
         <View style={styles.options}>

@@ -23,7 +23,7 @@ export function FocusAreasScreen({ value, onChange }: FocusAreasScreenProps) {
     <OnboardingLayout
       title="FOCUS AREAS"
       subtitle="What do you want to prioritize?"
-      orbHue={300}
+      orbHue={120}
     >
       <View style={styles.container}>
         <Text style={styles.hint}>SELECT UP TO 4</Text>

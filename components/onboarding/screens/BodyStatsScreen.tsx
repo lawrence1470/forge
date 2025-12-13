@@ -25,7 +25,7 @@ export function BodyStatsScreen({
     <OnboardingLayout
       title="BODY STATS"
       subtitle="Track your starting point and goal (optional)"
-      orbHue={60}
+      orbHue={90}
     >
       <View style={styles.container}>
         <NumberInput

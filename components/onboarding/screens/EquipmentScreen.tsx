@@ -23,7 +23,7 @@ export function EquipmentScreen({ value, onChange }: EquipmentScreenProps) {
     <OnboardingLayout
       title="YOUR EQUIPMENT"
       subtitle="Select all equipment you have access to"
-      orbHue={260}
+      orbHue={160}
     >
       <View style={styles.container}>
         <Text style={styles.hint}>SELECT ALL THAT APPLY</Text>

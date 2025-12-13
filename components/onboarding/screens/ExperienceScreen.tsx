@@ -22,7 +22,7 @@ export function ExperienceScreen({
     <OnboardingLayout
       title="ABOUT YOU"
       subtitle="Tell us about your fitness background"
-      orbHue={200}
+      orbHue={240}
     >
       <View style={styles.container}>
         {/* Experience Level */}

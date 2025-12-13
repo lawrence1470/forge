@@ -22,7 +22,7 @@ export function ScheduleScreen({
     <OnboardingLayout
       title="YOUR SCHEDULE"
       subtitle="How often will you train?"
-      orbHue={140}
+      orbHue={200}
     >
       <View style={styles.container}>
         {/* Workout Frequency */}
