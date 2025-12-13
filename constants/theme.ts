@@ -1,42 +1,64 @@
 /**
- * Theme configuration for I Dare You app
- * Dark theme with lime/yellow-green accent inspired by the reference design
+ * Theme configuration for Forge app
+ * Clean, light theme inspired by modern fitness app design
  */
 
 import { Platform } from 'react-native';
 
-// Brand colors
+// Brand colors - Light theme with dark accents
 export const Brand = {
-  primary: '#CAFF00', // Lime/yellow-green accent
-  primaryMuted: '#A3CC00',
-  dark: '#0D0D0D',
-  darkCard: '#1A1A1A',
-  darkCardBorder: '#2A2A2A',
-  darkSurface: '#141414',
+  // Primary accent - dark/black for buttons and key elements
+  primary: '#1A1A1A',
+  primaryLight: '#333333',
+
+  // Backgrounds
+  background: '#FFFFFF',
+  backgroundSecondary: '#F8F8F8',
+  surface: '#FFFFFF',
+
+  // Cards
+  card: '#FFFFFF',
+  cardBorder: '#F0F0F0',
+  cardShadow: 'rgba(0, 0, 0, 0.06)',
+
+  // Text
+  text: '#1A1A1A',
+  textSecondary: '#8E8E93',
+  textTertiary: '#AEAEB2',
+
+  // Accent colors for stats/highlights
+  accent: '#FF6B6B',      // Heart rate, alerts
+  accentGreen: '#34C759', // Success, active
+  accentPurple: '#AF52DE', // Charts, progress
+  accentBlue: '#007AFF',  // Links, info
+
+  // Legacy dark values (for tab bar)
+  dark: '#1A1A1A',
+  darkCard: '#2A2A2A',
 };
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    textSecondary: '#687076',
-    background: '#fff',
+    text: Brand.text,
+    textSecondary: Brand.textSecondary,
+    background: Brand.background,
     tint: Brand.primary,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    icon: Brand.textSecondary,
+    tabIconDefault: Brand.textSecondary,
     tabIconSelected: Brand.primary,
-    card: '#F5F5F5',
-    cardBorder: '#E0E0E0',
+    card: Brand.card,
+    cardBorder: Brand.cardBorder,
   },
   dark: {
     text: '#FFFFFF',
     textSecondary: '#9BA1A6',
-    background: Brand.dark,
-    tint: Brand.primary,
+    background: '#0D0D0D',
+    tint: '#FFFFFF',
     icon: '#9BA1A6',
     tabIconDefault: '#9BA1A6',
-    tabIconSelected: Brand.primary,
-    card: Brand.darkCard,
-    cardBorder: Brand.darkCardBorder,
+    tabIconSelected: '#FFFFFF',
+    card: '#1A1A1A',
+    cardBorder: '#2A2A2A',
   },
 };
 
@@ -75,5 +97,24 @@ export const BorderRadius = {
   md: 12,
   lg: 16,
   xl: 24,
+  xxl: 32,
   full: 9999,
+};
+
+// Shadow presets for cards
+export const Shadows = {
+  card: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  cardLarge: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 5,
+  },
 };

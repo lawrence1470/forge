@@ -27,7 +27,7 @@ function Dot({ index, activeIndex }: { index: number; activeIndex: Animated.Shar
         [8, 24, 8],
         'clamp'
       ),
-      backgroundColor: isActive ? Brand.primary : Brand.darkCardBorder,
+      backgroundColor: isActive ? Brand.primary : Brand.cardBorder,
     };
   });
 

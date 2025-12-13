@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const ONBOARDING_COMPLETE_KEY = '@idareyou/onboarding_complete';
+const ONBOARDING_COMPLETE_KEY = '@forge/onboarding_complete';
 
 export async function setOnboardingComplete(): Promise<void> {
   await AsyncStorage.setItem(ONBOARDING_COMPLETE_KEY, 'true');

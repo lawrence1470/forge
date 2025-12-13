@@ -15,12 +15,13 @@ import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
-import { Brand, Spacing, BorderRadius } from '@/constants/theme';
+import { Brand, Spacing, BorderRadius, Shadows } from '@/constants/theme';
+import { BackButton } from '@/components/BackButton';
 
 WebBrowser.maybeCompleteAuthSession();
 
 const redirectUri = AuthSession.makeRedirectUri({
-  scheme: 'idareyou',
+  scheme: 'forge',
   path: 'auth/callback',
 });
 
@@ -100,22 +101,72 @@ export default function AuthScreen() {
   if (magicLinkSent) {
     return (
       <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <BackButton onPress={() => setMagicLinkSent(false)} />
+        </View>
         <View style={styles.content}>
-          <Text style={styles.checkIcon}>✉️</Text>
-          <Text style={styles.title}>Check Your Email</Text>
-          <Text style={styles.description}>
-            We sent a magic link to{'\n'}
-            <Text style={styles.email}>{email}</Text>
-          </Text>
+          <View style={styles.iconContainer}>
+            <View style={styles.iconRing}>
+              <Text style={styles.checkIcon}>✉️</Text>
+            </View>
+            <View style={styles.checkBadge}>
+              <Text style={styles.checkMark}>✓</Text>
+            </View>
+          </View>
+
+          <Text style={styles.title}>Check Your Inbox</Text>
+
+          <View style={styles.emailPill}>
+            <Text style={styles.emailPillText}>{email}</Text>
+          </View>
+
+          <View style={styles.stepsContainer}>
+            <View style={styles.step}>
+              <View style={styles.stepNumber}>
+                <Text style={styles.stepNumberText}>1</Text>
+              </View>
+              <Text style={styles.stepText}>Open your email app</Text>
+            </View>
+            <View style={styles.stepDivider} />
+            <View style={styles.step}>
+              <View style={styles.stepNumber}>
+                <Text style={styles.stepNumberText}>2</Text>
+              </View>
+              <Text style={styles.stepText}>Tap the magic link we sent</Text>
+            </View>
+            <View style={styles.stepDivider} />
+            <View style={styles.step}>
+              <View style={styles.stepNumber}>
+                <Text style={styles.stepNumberText}>3</Text>
+              </View>
+              <Text style={styles.stepText}>You're in!</Text>
+            </View>
+          </View>
+
           <Text style={styles.hint}>
-            Click the link in the email to sign in. You can close this screen.
+            Didn't receive it? Check your spam folder
           </Text>
-          <Pressable
-            style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-            onPress={() => setMagicLinkSent(false)}
-          >
-            <Text style={styles.secondaryButtonText}>Use Different Email</Text>
-          </Pressable>
+
+          <View style={styles.magicLinkActions}>
+            <Pressable
+              style={({ pressed }) => [styles.resendButton, pressed && styles.pressed]}
+              onPress={handleMagicLink}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <ActivityIndicator color={Brand.primary} size="small" />
+              ) : (
+                <Text style={styles.resendButtonText}>Resend Link</Text>
+              )}
+            </Pressable>
+
+            <Pressable
+              style={({ pressed }) => [styles.changeEmailButton, pressed && styles.pressed]}
+              onPress={() => setMagicLinkSent(false)}
+            >
+              <Text style={styles.changeEmailText}>Use Different Email</Text>
+            </Pressable>
+          </View>
         </View>
       </SafeAreaView>
     );
@@ -123,15 +174,18 @@ export default function AuthScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <BackButton />
+      </View>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
         <View style={styles.content}>
-          <Text style={styles.logo}>🔥</Text>
-          <Text style={styles.title}>Join I Dare You</Text>
+          <Text style={styles.logo}>🏋️</Text>
+          <Text style={styles.title}>Join Forge</Text>
           <Text style={styles.subtitle}>
-            Create dares, make predictions, win prizes
+            Track workouts, crush PRs, build strength
           </Text>
 
           <Pressable
@@ -163,7 +217,7 @@ export default function AuthScreen() {
             <TextInput
               style={styles.input}
               placeholder="Enter your email"
-              placeholderTextColor="#666"
+              placeholderTextColor={Brand.textTertiary}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -181,7 +235,7 @@ export default function AuthScreen() {
               disabled={isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator color={Brand.dark} />
+                <ActivityIndicator color="#FFFFFF" />
               ) : (
                 <Text style={styles.magicLinkButtonText}>Send Magic Link</Text>
               )}
@@ -200,7 +254,11 @@ export default function AuthScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Brand.dark,
+    backgroundColor: Brand.background,
+  },
+  header: {
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.sm,
   },
   keyboardView: {
     flex: 1,
@@ -218,12 +276,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Brand.text,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 16,
-    color: '#9BA1A6',
+    color: Brand.textSecondary,
     textAlign: 'center',
     marginTop: Spacing.sm,
     marginBottom: Spacing.xxl,
@@ -232,12 +290,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Brand.backgroundSecondary,
+    borderWidth: 1,
+    borderColor: Brand.cardBorder,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
     borderRadius: BorderRadius.full,
     width: '100%',
     gap: Spacing.sm,
+    ...Shadows.card,
   },
   googleIcon: {
     fontSize: 20,
@@ -247,7 +308,7 @@ const styles = StyleSheet.create({
   googleButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#000000',
+    color: Brand.text,
   },
   pressed: {
     opacity: 0.8,
@@ -265,10 +326,10 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: Brand.darkCardBorder,
+    backgroundColor: Brand.cardBorder,
   },
   dividerText: {
-    color: '#666',
+    color: Brand.textTertiary,
     paddingHorizontal: Spacing.md,
     fontSize: 14,
   },
@@ -277,14 +338,14 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   input: {
-    backgroundColor: Brand.darkCard,
+    backgroundColor: Brand.backgroundSecondary,
     borderWidth: 1,
-    borderColor: Brand.darkCardBorder,
+    borderColor: Brand.cardBorder,
     borderRadius: BorderRadius.lg,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: Brand.text,
   },
   magicLinkButton: {
     backgroundColor: Brand.primary,
@@ -295,45 +356,137 @@ const styles = StyleSheet.create({
   magicLinkButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: Brand.dark,
-  },
-  secondaryButton: {
-    marginTop: Spacing.xl,
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.xl,
-  },
-  secondaryButtonText: {
-    fontSize: 16,
-    color: Brand.primary,
-    fontWeight: '500',
+    color: '#FFFFFF',
   },
   terms: {
     fontSize: 12,
-    color: '#666',
+    color: Brand.textTertiary,
     textAlign: 'center',
     marginTop: Spacing.xl,
     lineHeight: 18,
   },
+  // Magic link sent screen styles
+  iconContainer: {
+    position: 'relative',
+    marginBottom: Spacing.xl,
+  },
+  iconRing: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: Brand.backgroundSecondary,
+    borderWidth: 2,
+    borderColor: Brand.cardBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   checkIcon: {
-    fontSize: 64,
-    marginBottom: Spacing.lg,
+    fontSize: 44,
   },
-  description: {
+  checkBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: -4,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: Brand.accentGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: Brand.background,
+  },
+  checkMark: {
     fontSize: 16,
-    color: '#9BA1A6',
-    textAlign: 'center',
-    marginTop: Spacing.md,
-    lineHeight: 24,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
-  email: {
-    color: Brand.primary,
+  emailPill: {
+    backgroundColor: Brand.backgroundSecondary,
+    borderWidth: 1,
+    borderColor: Brand.primary,
+    borderRadius: BorderRadius.full,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    marginTop: Spacing.md,
+    marginBottom: Spacing.xl,
+  },
+  emailPillText: {
+    fontSize: 15,
     fontWeight: '600',
+    color: Brand.primary,
+  },
+  stepsContainer: {
+    backgroundColor: Brand.backgroundSecondary,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    width: '100%',
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Brand.cardBorder,
+  },
+  step: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  stepNumber: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: Brand.background,
+    borderWidth: 1,
+    borderColor: Brand.cardBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepNumberText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Brand.textSecondary,
+  },
+  stepText: {
+    fontSize: 15,
+    color: Brand.text,
+    flex: 1,
+  },
+  stepDivider: {
+    width: 1,
+    height: 12,
+    backgroundColor: Brand.cardBorder,
+    marginLeft: 13,
   },
   hint: {
     fontSize: 14,
-    color: '#666',
+    color: Brand.textTertiary,
     textAlign: 'center',
-    marginTop: Spacing.lg,
+    marginTop: Spacing.xl,
     lineHeight: 20,
+  },
+  magicLinkActions: {
+    width: '100%',
+    gap: Spacing.md,
+    marginTop: Spacing.xl,
+  },
+  resendButton: {
+    backgroundColor: Brand.backgroundSecondary,
+    borderWidth: 1,
+    borderColor: Brand.primary,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+  },
+  resendButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Brand.primary,
+  },
+  changeEmailButton: {
+    paddingVertical: Spacing.sm,
+    alignItems: 'center',
+  },
+  changeEmailText: {
+    fontSize: 14,
+    color: Brand.textSecondary,
   },
 });

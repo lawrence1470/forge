@@ -1,125 +1,132 @@
-import { useRef, useState } from 'react';
-import { View, StyleSheet, SafeAreaView } from 'react-native';
-import PagerView from 'react-native-pager-view';
-import Animated, { useSharedValue } from 'react-native-reanimated';
+import { View, Text, StyleSheet, SafeAreaView, Pressable } from 'react-native';
 import { router } from 'expo-router';
+import { useMemo } from 'react';
+import { makeMutable } from 'react-native-reanimated';
 
-import { OnboardingSlide } from '@/components/onboarding/OnboardingSlide';
-import { OnboardingDots } from '@/components/onboarding/OnboardingDots';
-import { OnboardingButton } from '@/components/onboarding/OnboardingButton';
+import Orb from '@/components/Orb';
 import { setOnboardingComplete } from '@/lib/storage';
-import { Brand, Spacing } from '@/constants/theme';
-
-const AnimatedPagerView = Animated.createAnimatedComponent(PagerView);
-
-const SLIDES = [
-  {
-    icon: '🔥',
-    title: 'Dare Your Friends',
-    description: 'Create bold, funny, and outrageous dares. Challenge your friends to do something epic and watch them prove it on video.',
-    highlight: "You won't do it!",
-  },
-  {
-    icon: '🪙',
-    title: 'Predict & Vote',
-    description: 'Use virtual coins to vote YES or NO on whether someone will actually complete a dare. The crowd decides!',
-    highlight: 'Will they do it?',
-  },
-  {
-    icon: '🎬',
-    title: 'Watch It Happen',
-    description: 'See the dare unfold in video. Completed dares and correct predictions earn you sweepstakes entries for real prizes.',
-    highlight: 'They actually did it!',
-  },
-  {
-    icon: '🏆',
-    title: 'Climb the Ranks',
-    description: 'Compete on leaderboards, build your reputation, and become the ultimate dare legend among your friends.',
-  },
-];
+import { Spacing, BorderRadius } from '@/constants/theme';
 
 export default function OnboardingScreen() {
-  const pagerRef = useRef<PagerView>(null);
-  const activeIndex = useSharedValue(0);
-  const [currentPage, setCurrentPage] = useState(0);
-
-  const onPageSelected = (e: { nativeEvent: { position: number } }) => {
-    const position = e.nativeEvent.position;
-    activeIndex.value = position;
-    setCurrentPage(position);
-  };
+  const intensity = useMemo(() => makeMutable(0.4), []);
 
   const handleGetStarted = async () => {
     await setOnboardingComplete();
     router.replace('/(tabs)');
   };
 
-  const handleNext = () => {
-    const nextIndex = currentPage + 1;
-    if (nextIndex < SLIDES.length) {
-      pagerRef.current?.setPage(nextIndex);
-    } else {
-      handleGetStarted();
-    }
-  };
-
-  const isLastSlide = currentPage === SLIDES.length - 1;
-
   return (
-    <SafeAreaView style={styles.container}>
-      <AnimatedPagerView
-        ref={pagerRef}
-        style={styles.pager}
-        initialPage={0}
-        onPageSelected={onPageSelected}
-      >
-        {SLIDES.map((slide, index) => (
-          <View key={index} style={styles.page}>
-            <OnboardingSlide {...slide} />
-          </View>
-        ))}
-      </AnimatedPagerView>
-
-      <View style={styles.footer}>
-        <OnboardingDots count={SLIDES.length} activeIndex={activeIndex} />
-
-        <View style={styles.buttons}>
-          <OnboardingButton
-            title={isLastSlide ? "Let's Go!" : 'Next'}
-            onPress={handleNext}
-          />
-
-          {!isLastSlide && (
-            <OnboardingButton
-              title="Skip"
-              variant="secondary"
-              onPress={handleGetStarted}
-            />
-          )}
-        </View>
+    <View style={styles.container}>
+      {/* Orb background */}
+      <View style={styles.orbContainer}>
+        <Orb
+          hue={180}
+          intensity={intensity}
+          autoRotate={true}
+          hueByIntensity={true}
+        />
       </View>
-    </SafeAreaView>
+
+      {/* Content overlay */}
+      <SafeAreaView style={styles.content}>
+        <View style={styles.header}>
+          <Text style={styles.logo}>FORGE</Text>
+        </View>
+
+        <View style={styles.textContainer}>
+          <Text style={styles.title}>Build Your{'\n'}Strongest Self</Text>
+          <Text style={styles.subtitle}>
+            Track workouts, crush PRs, and watch your progress unfold.
+          </Text>
+        </View>
+
+        <View style={styles.footer}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.button,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={handleGetStarted}
+          >
+            <Text style={styles.buttonText}>Get Started</Text>
+          </Pressable>
+
+          <Text style={styles.terms}>
+            By continuing, you agree to our Terms & Privacy Policy
+          </Text>
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Brand.dark,
+    backgroundColor: '#000000',
   },
-  pager: {
-    flex: 1,
+  orbContainer: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.9,
   },
-  page: {
+  content: {
     flex: 1,
+    justifyContent: 'space-between',
+  },
+  header: {
+    paddingTop: Spacing.xl,
+    paddingHorizontal: Spacing.xl,
+  },
+  logo: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 4,
+    opacity: 0.9,
+  },
+  textContainer: {
+    paddingHorizontal: Spacing.xl,
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 42,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    lineHeight: 50,
+    marginBottom: Spacing.md,
+  },
+  subtitle: {
+    fontSize: 18,
+    color: 'rgba(255, 255, 255, 0.7)',
+    textAlign: 'center',
+    lineHeight: 26,
+    maxWidth: 300,
   },
   footer: {
     paddingHorizontal: Spacing.xl,
     paddingBottom: Spacing.xl,
-    gap: Spacing.xl,
+    gap: Spacing.lg,
   },
-  buttons: {
-    gap: Spacing.md,
+  button: {
+    backgroundColor: '#FFFFFF',
+    paddingVertical: Spacing.md + 2,
+    borderRadius: BorderRadius.full,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonPressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.98 }],
+  },
+  buttonText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#000000',
+  },
+  terms: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.5)',
+    textAlign: 'center',
   },
 });

@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   button: {
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
-    borderRadius: BorderRadius.lg,
+    borderRadius: BorderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 200,
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   secondaryButton: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: Brand.darkCardBorder,
+    borderColor: Brand.cardBorder,
   },
   pressed: {
     opacity: 0.8,
@@ -50,9 +50,9 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 17,
     fontWeight: '600',
-    color: Brand.dark,
+    color: '#FFFFFF',
   },
   secondaryText: {
-    color: '#FFFFFF',
+    color: Brand.textSecondary,
   },
 });

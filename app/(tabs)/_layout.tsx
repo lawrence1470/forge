@@ -10,10 +10,11 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Brand.primary,
-        tabBarInactiveTintColor: Colors.dark.tabIconDefault,
+        tabBarInactiveTintColor: Colors.light.tabIconDefault,
         tabBarStyle: {
-          backgroundColor: Brand.dark,
-          borderTopColor: Brand.darkCardBorder,
+          backgroundColor: Brand.background,
+          borderTopColor: Brand.cardBorder,
+          borderTopWidth: 1,
         },
         headerShown: false,
         tabBarButton: HapticTab,
@@ -26,10 +27,10 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="profile"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'Profile',
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.fill" color={color} />,
         }}
       />
     </Tabs>

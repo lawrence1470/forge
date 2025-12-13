@@ -1,5 +1,5 @@
 {
-  "name": "idareyou",
+  "name": "forge",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
@@ -16,6 +16,7 @@
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",
+    "@shopify/react-native-skia": "2.2.12",
     "@supabase/supabase-js": "^2.87.1",
     "expo": "~54.0.29",
     "expo-auth-session": "~7.0.10",

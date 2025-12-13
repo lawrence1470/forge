@@ -14,7 +14,7 @@ import {
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
-import { Brand, Spacing, BorderRadius } from '@/constants/theme';
+import { Brand, Spacing, BorderRadius, Shadows } from '@/constants/theme';
 
 const AVATAR_COLORS = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F'];
 
@@ -102,7 +102,7 @@ export default function ProfileSetupScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="yourname"
-                placeholderTextColor="#666"
+                placeholderTextColor={Brand.textTertiary}
                 value={username}
                 onChangeText={(text) => setUsername(text.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
                 autoCapitalize="none"
@@ -128,7 +128,7 @@ export default function ProfileSetupScreen() {
                 <Text style={styles.previewUsername}>
                   @{username || 'yourname'}
                 </Text>
-                <Text style={styles.previewStatus}>New challenger</Text>
+                <Text style={styles.previewStatus}>New member</Text>
               </View>
             </View>
           </View>
@@ -143,7 +143,7 @@ export default function ProfileSetupScreen() {
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color={Brand.dark} />
+              <ActivityIndicator color="#FFFFFF" />
             ) : (
               <>
                 <Text style={styles.continueButtonText}>{"Let's Go!"}</Text>
@@ -160,7 +160,7 @@ export default function ProfileSetupScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Brand.dark,
+    backgroundColor: Brand.background,
   },
   keyboardView: {
     flex: 1,
@@ -173,12 +173,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Brand.text,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 16,
-    color: '#9BA1A6',
+    color: Brand.textSecondary,
     textAlign: 'center',
     marginTop: Spacing.sm,
     marginBottom: Spacing.xl,
@@ -194,6 +194,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.lg,
+    ...Shadows.cardLarge,
   },
   avatarText: {
     fontSize: 40,
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   colorSelected: {
-    borderColor: '#FFFFFF',
+    borderColor: Brand.text,
     transform: [{ scale: 1.1 }],
   },
   inputSection: {
@@ -221,32 +222,32 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Brand.text,
     marginBottom: Spacing.sm,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Brand.darkCard,
+    backgroundColor: Brand.backgroundSecondary,
     borderWidth: 1,
-    borderColor: Brand.darkCardBorder,
+    borderColor: Brand.cardBorder,
     borderRadius: BorderRadius.lg,
     paddingHorizontal: Spacing.lg,
   },
   atSymbol: {
     fontSize: 18,
-    color: '#666',
+    color: Brand.textTertiary,
     marginRight: Spacing.xs,
   },
   input: {
     flex: 1,
     paddingVertical: Spacing.md,
     fontSize: 18,
-    color: '#FFFFFF',
+    color: Brand.text,
   },
   hint: {
     fontSize: 12,
-    color: '#666',
+    color: Brand.textTertiary,
     marginTop: Spacing.sm,
   },
   previewSection: {
@@ -255,16 +256,19 @@ const styles = StyleSheet.create({
   previewLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#666',
+    color: Brand.textSecondary,
     marginBottom: Spacing.sm,
   },
   previewCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Brand.darkCard,
+    backgroundColor: Brand.card,
     borderRadius: BorderRadius.lg,
     padding: Spacing.md,
     gap: Spacing.md,
+    borderWidth: 1,
+    borderColor: Brand.cardBorder,
+    ...Shadows.card,
   },
   previewAvatar: {
     width: 48,
@@ -281,11 +285,11 @@ const styles = StyleSheet.create({
   previewUsername: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Brand.text,
   },
   previewStatus: {
     fontSize: 13,
-    color: '#9BA1A6',
+    color: Brand.textSecondary,
     marginTop: 2,
   },
   continueButton: {
@@ -302,12 +306,12 @@ const styles = StyleSheet.create({
   continueButtonText: {
     fontSize: 18,
     fontWeight: '600',
-    color: Brand.dark,
+    color: '#FFFFFF',
   },
   arrow: {
     fontSize: 20,
     fontWeight: '600',
-    color: Brand.dark,
+    color: '#FFFFFF',
   },
   pressed: {
     opacity: 0.8,

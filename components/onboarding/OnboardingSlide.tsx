@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
-import { Brand, Spacing, BorderRadius } from '@/constants/theme';
+import { Brand, Spacing, BorderRadius, Shadows } from '@/constants/theme';
 
 const { width } = Dimensions.get('window');
 
@@ -41,13 +41,14 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 120,
     height: 120,
-    borderRadius: BorderRadius.xl,
-    backgroundColor: Brand.darkCard,
+    borderRadius: BorderRadius.xxl,
+    backgroundColor: Brand.backgroundSecondary,
     borderWidth: 1,
-    borderColor: Brand.darkCardBorder,
+    borderColor: Brand.cardBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.xl,
+    ...Shadows.card,
   },
   icon: {
     fontSize: 56,
@@ -55,7 +56,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Brand.text,
     textAlign: 'center',
     marginBottom: Spacing.md,
   },
@@ -67,13 +68,13 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   highlightText: {
-    color: Brand.dark,
+    color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 14,
   },
   description: {
     fontSize: 17,
-    color: '#9BA1A6',
+    color: Brand.textSecondary,
     textAlign: 'center',
     lineHeight: 26,
     maxWidth: 320,

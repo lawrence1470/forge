@@ -4,69 +4,89 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-"I Dare You" is a social dare and challenge app for TikTok culture. Users create dares, predict outcomes with virtual coins, and share video completions. Features include voting, leaderboards, and sweepstakes entries for real prizes.
+**Forge** is a workout tracking app for lifters. Users log workouts, track exercises with weights and reps, monitor progress over time, and celebrate personal records (PRs). Default unit is lbs with kg support.
 
 ## Development Commands
 
 ```bash
-# Start development server (opens options for iOS/Android/web)
+# Start development server
 npx expo start
 
-# Start specific platform
+# Platform-specific
 npm run ios      # iOS simulator
 npm run android  # Android emulator
 npm run web      # Web browser
 
 # Linting
 npm run lint
-
-# Reset to blank project (moves starter code to app-example/)
-npm run reset-project
 ```
 
 ## Architecture
 
-### Expo SDK 54 with React Native 0.81
-- Uses Expo Router for file-based routing
-- React 19 with new architecture enabled
+### Tech Stack
+- Expo SDK 54 / React Native 0.81 / React 19
+- Expo Router (file-based routing)
 - TypeScript with strict mode
-- Typed routes experiment enabled
-- React Compiler experiment enabled
+- Supabase (auth + database)
+- Experiments: typed routes, React Compiler
 
-### File-Based Routing (app/)
-Routes are defined by file structure in `app/`:
-- `app/_layout.tsx` - Root layout with theme provider, splash screen, and onboarding check
-- `app/onboarding.tsx` - 4-slide onboarding flow (shown on first launch)
-- `app/(tabs)/` - Tab navigator group (parentheses create route groups)
-- `app/(tabs)/index.tsx` - Home tab
-- `app/(tabs)/explore.tsx` - Explore tab
-- `app/modal.tsx` - Modal screen
-
-### Path Aliases
-Use `@/` to import from project root:
-```typescript
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+### File-Based Routing
+```
+app/
+├── _layout.tsx        # Root: AuthProvider, splash, navigation logic
+├── onboarding.tsx     # 4-slide intro (first launch)
+├── auth.tsx           # Google OAuth + magic link
+├── profile-setup.tsx  # Profile completion after auth
+└── (tabs)/
+    ├── _layout.tsx    # Tab navigator (Home, Profile)
+    ├── index.tsx      # Home screen
+    └── profile.tsx    # User profile
 ```
 
-### Component Patterns
-- Platform-specific files: `*.ios.tsx`, `*.web.ts` (automatically resolved)
-- Themed components: `ThemedText`, `ThemedView` for dark/light mode support
-- `HapticTab` wraps tab buttons with haptic feedback on iOS
+### Path Aliases
+```typescript
+import { Brand } from '@/constants/theme';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/lib/supabase';
+```
+
+### Authentication Flow
+1. **Onboarding** → 4-slide intro stored in AsyncStorage (`@forge/onboarding_complete`)
+2. **Guest mode** → Unauthenticated users see tabs with sign-in prompts
+3. **Auth** → Google OAuth or email magic link via Supabase
+4. **Profile setup** → New users complete profile (checks `user_metadata.profile_complete`)
+5. **Authenticated** → Full access
+
+Key files:
+- `contexts/AuthContext.tsx` - Session state, `useAuth()` hook
+- `lib/supabase.ts` - Supabase client with AsyncStorage persistence
+- `lib/storage.ts` - AsyncStorage helpers
+
+Deep linking scheme: `forge://auth/callback`
 
 ### Design System
-- **Brand colors**: Dark theme with lime accent (`#CAFF00`)
-- `constants/theme.ts` exports `Brand`, `Colors`, `Spacing`, `BorderRadius`
-- `Brand.dark` (#0D0D0D) - Main background
-- `Brand.primary` (#CAFF00) - Lime accent for CTAs and highlights
+All in `constants/theme.ts`:
+- `Brand.dark` (#0D0D0D) - Background
+- `Brand.primary` (#CAFF00) - Lime accent
 - `Brand.darkCard` (#1A1A1A) - Card backgrounds
-- Reusable components in `components/onboarding/` for buttons, slides, pagination
+- `Brand.darkCardBorder` (#2A2A2A) - Borders
+- `Spacing` - xs(4), sm(8), md(16), lg(24), xl(32), xxl(48)
+- `BorderRadius` - sm(8), md(12), lg(16), xl(24), full(9999)
 
-### Storage
-- `lib/storage.ts` - AsyncStorage helpers for onboarding state
-- `lib/supabase.ts` - Supabase client configuration
+### Component Organization
+```
+components/
+├── BackButton.tsx           # Reusable back navigation
+├── haptic-tab.tsx           # Tab bar with haptic feedback
+├── onboarding/              # Onboarding slide system
+│   ├── OnboardingSlide.tsx
+│   ├── OnboardingDots.tsx
+│   └── OnboardingButton.tsx
+└── ui/
+    └── icon-symbol.tsx      # SF Symbols wrapper
+```
 
 ### Supabase Backend
-- Project: `idareyou` (us-east-1)
-- Client: `lib/supabase.ts` exports configured Supabase client
-- Import: `import { supabase } from '@/lib/supabase';`
+Environment variables:
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
