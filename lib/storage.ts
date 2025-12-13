@@ -3,6 +3,7 @@ import { OnboardingData, DEFAULT_ONBOARDING_DATA } from '@/types/onboarding';
 
 const ONBOARDING_COMPLETE_KEY = '@forge/onboarding_complete';
 const ONBOARDING_DATA_KEY = '@forge/onboarding_data';
+const ONBOARDING_PROGRESS_KEY = '@forge/onboarding_progress';
 
 export async function setOnboardingComplete(): Promise<void> {
   await AsyncStorage.setItem(ONBOARDING_COMPLETE_KEY, 'true');
@@ -32,4 +33,27 @@ export async function getOnboardingData(): Promise<OnboardingData> {
 
 export async function clearOnboardingData(): Promise<void> {
   await AsyncStorage.removeItem(ONBOARDING_DATA_KEY);
+}
+
+// Onboarding progress (current step + weight inputs)
+export interface OnboardingProgress {
+  currentStep: string;
+  currentWeightInput: string;
+  targetWeightInput: string;
+}
+
+export async function saveOnboardingProgress(progress: OnboardingProgress): Promise<void> {
+  await AsyncStorage.setItem(ONBOARDING_PROGRESS_KEY, JSON.stringify(progress));
+}
+
+export async function getOnboardingProgress(): Promise<OnboardingProgress | null> {
+  const value = await AsyncStorage.getItem(ONBOARDING_PROGRESS_KEY);
+  if (value) {
+    return JSON.parse(value);
+  }
+  return null;
+}
+
+export async function clearOnboardingProgress(): Promise<void> {
+  await AsyncStorage.removeItem(ONBOARDING_PROGRESS_KEY);
 }

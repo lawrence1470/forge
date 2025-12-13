@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, SafeAreaView, Pressable, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 
 import {
@@ -26,7 +26,13 @@ import {
   Limitation,
   WeightUnit,
 } from '@/types/onboarding';
-import { saveOnboardingData, setOnboardingComplete } from '@/lib/storage';
+import {
+  saveOnboardingData,
+  getOnboardingData,
+  setOnboardingComplete,
+  saveOnboardingProgress,
+  getOnboardingProgress,
+} from '@/lib/storage';
 import { Brand, Spacing } from '@/constants/theme';
 
 type OnboardingStep =
@@ -54,6 +60,7 @@ const STEP_ORDER: OnboardingStep[] = [
 const TOTAL_NAV_STEPS = 6;
 
 export default function OnboardingScreen() {
+  const [isLoading, setIsLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState<OnboardingStep>('welcome');
   const [data, setData] = useState<OnboardingData>(DEFAULT_ONBOARDING_DATA);
 
@@ -64,6 +71,55 @@ export default function OnboardingScreen() {
   const currentStepIndex = STEP_ORDER.indexOf(currentStep);
   // Nav step is 1-based and excludes welcome screen
   const navStep = currentStepIndex; // welcome=0, fitness_goal=1, etc.
+
+  // Load saved progress and data on mount
+  useEffect(() => {
+    const loadSavedState = async () => {
+      try {
+        const [savedData, savedProgress] = await Promise.all([
+          getOnboardingData(),
+          getOnboardingProgress(),
+        ]);
+
+        if (savedData) {
+          setData(savedData);
+        }
+
+        if (savedProgress) {
+          const step = savedProgress.currentStep as OnboardingStep;
+          if (STEP_ORDER.includes(step)) {
+            setCurrentStep(step);
+          }
+          setCurrentWeightInput(savedProgress.currentWeightInput || '');
+          setTargetWeightInput(savedProgress.targetWeightInput || '');
+        }
+      } catch (error) {
+        console.error('Error loading onboarding state:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadSavedState();
+  }, []);
+
+  // Save progress whenever step or weight inputs change
+  useEffect(() => {
+    if (!isLoading) {
+      saveOnboardingProgress({
+        currentStep,
+        currentWeightInput,
+        targetWeightInput,
+      });
+    }
+  }, [currentStep, currentWeightInput, targetWeightInput, isLoading]);
+
+  // Save data whenever it changes
+  useEffect(() => {
+    if (!isLoading) {
+      saveOnboardingData(data);
+    }
+  }, [data, isLoading]);
 
   const goToNextStep = () => {
     const nextIndex = currentStepIndex + 1;
@@ -128,6 +184,15 @@ export default function OnboardingScreen() {
         return true;
     }
   };
+
+  // Show loading indicator while restoring saved state
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={Brand.primary} />
+      </View>
+    );
+  }
 
   // Welcome screen has its own layout
   if (currentStep === 'welcome') {
@@ -270,6 +335,12 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: Brand.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   container: {
     flex: 1,
     backgroundColor: Brand.background,
