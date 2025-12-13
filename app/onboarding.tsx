@@ -1,132 +1,198 @@
-import { View, Text, StyleSheet, SafeAreaView, Pressable } from 'react-native';
+import { useState } from 'react';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
-import { makeMutable } from 'react-native-reanimated';
 
-import Orb from '@/components/Orb';
-import { setOnboardingComplete } from '@/lib/storage';
-import { Spacing, BorderRadius } from '@/constants/theme';
+import {
+  WelcomeScreen,
+  FitnessGoalScreen,
+  ExperienceScreen,
+  ScheduleScreen,
+  EquipmentScreen,
+  FocusAreasScreen,
+  BodyStatsScreen,
+  LimitationsScreen,
+} from '@/components/onboarding/screens';
+import {
+  OnboardingData,
+  DEFAULT_ONBOARDING_DATA,
+  FitnessGoal,
+  ExperienceLevel,
+  AgeRange,
+  WorkoutFrequency,
+  WorkoutDuration,
+  Equipment,
+  FocusArea,
+  Limitation,
+  WeightUnit,
+} from '@/types/onboarding';
+import { saveOnboardingData, setOnboardingComplete } from '@/lib/storage';
+
+type OnboardingStep =
+  | 'welcome'
+  | 'fitness_goal'
+  | 'experience'
+  | 'schedule'
+  | 'equipment'
+  | 'focus_areas'
+  | 'body_stats'
+  | 'limitations';
+
+const STEP_ORDER: OnboardingStep[] = [
+  'welcome',
+  'fitness_goal',
+  'experience',
+  'schedule',
+  'equipment',
+  'focus_areas',
+  'body_stats',
+  'limitations',
+];
 
 export default function OnboardingScreen() {
-  const intensity = useMemo(() => makeMutable(0.4), []);
+  const [currentStep, setCurrentStep] = useState<OnboardingStep>('welcome');
+  const [data, setData] = useState<OnboardingData>(DEFAULT_ONBOARDING_DATA);
 
-  const handleGetStarted = async () => {
-    await setOnboardingComplete();
-    router.replace('/(tabs)');
+  // For body stats, we use strings to handle input
+  const [currentWeightInput, setCurrentWeightInput] = useState('');
+  const [targetWeightInput, setTargetWeightInput] = useState('');
+
+  const currentStepIndex = STEP_ORDER.indexOf(currentStep);
+
+  const goToNextStep = () => {
+    const nextIndex = currentStepIndex + 1;
+    if (nextIndex < STEP_ORDER.length) {
+      setCurrentStep(STEP_ORDER[nextIndex]);
+    } else {
+      handleComplete();
+    }
   };
 
-  return (
-    <View style={styles.container}>
-      {/* Orb background */}
-      <View style={styles.orbContainer}>
-        <Orb
-          hue={180}
-          intensity={intensity}
-          autoRotate={true}
-          hueByIntensity={true}
+  const goToPreviousStep = () => {
+    const prevIndex = currentStepIndex - 1;
+    if (prevIndex >= 0) {
+      setCurrentStep(STEP_ORDER[prevIndex]);
+    }
+  };
+
+  const handleComplete = async () => {
+    // Convert weight inputs to numbers
+    const finalData: OnboardingData = {
+      ...data,
+      currentWeight: currentWeightInput ? parseFloat(currentWeightInput) : null,
+      targetWeight: targetWeightInput ? parseFloat(targetWeightInput) : null,
+    };
+
+    // Save onboarding data
+    await saveOnboardingData(finalData);
+    await setOnboardingComplete();
+
+    // Navigate to auth screen
+    router.replace('/auth');
+  };
+
+  // Update data helpers
+  const updateData = <K extends keyof OnboardingData>(
+    key: K,
+    value: OnboardingData[K]
+  ) => {
+    setData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  // Render current step
+  switch (currentStep) {
+    case 'welcome':
+      return <WelcomeScreen onNext={goToNextStep} />;
+
+    case 'fitness_goal':
+      return (
+        <FitnessGoalScreen
+          value={data.fitnessGoal}
+          onChange={(value: FitnessGoal) => updateData('fitnessGoal', value)}
+          onNext={goToNextStep}
+          onBack={goToPreviousStep}
         />
-      </View>
+      );
 
-      {/* Content overlay */}
-      <SafeAreaView style={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.logo}>FORGE</Text>
-        </View>
+    case 'experience':
+      return (
+        <ExperienceScreen
+          experienceLevel={data.experienceLevel}
+          ageRange={data.ageRange}
+          onExperienceChange={(value: ExperienceLevel) =>
+            updateData('experienceLevel', value)
+          }
+          onAgeChange={(value: AgeRange) => updateData('ageRange', value)}
+          onNext={goToNextStep}
+          onBack={goToPreviousStep}
+        />
+      );
 
-        <View style={styles.textContainer}>
-          <Text style={styles.title}>Build Your{'\n'}Strongest Self</Text>
-          <Text style={styles.subtitle}>
-            Track workouts, crush PRs, and watch your progress unfold.
-          </Text>
-        </View>
+    case 'schedule':
+      return (
+        <ScheduleScreen
+          frequency={data.workoutFrequency}
+          duration={data.workoutDuration}
+          onFrequencyChange={(value: WorkoutFrequency) =>
+            updateData('workoutFrequency', value)
+          }
+          onDurationChange={(value: WorkoutDuration) =>
+            updateData('workoutDuration', value)
+          }
+          onNext={goToNextStep}
+          onBack={goToPreviousStep}
+        />
+      );
 
-        <View style={styles.footer}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.button,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={handleGetStarted}
-          >
-            <Text style={styles.buttonText}>Get Started</Text>
-          </Pressable>
+    case 'equipment':
+      return (
+        <EquipmentScreen
+          value={data.equipment}
+          onChange={(equipment: Equipment[]) => updateData('equipment', equipment)}
+          onNext={goToNextStep}
+          onBack={goToPreviousStep}
+        />
+      );
 
-          <Text style={styles.terms}>
-            By continuing, you agree to our Terms & Privacy Policy
-          </Text>
-        </View>
-      </SafeAreaView>
-    </View>
-  );
+    case 'focus_areas':
+      return (
+        <FocusAreasScreen
+          value={data.focusAreas}
+          onChange={(areas: FocusArea[]) => updateData('focusAreas', areas)}
+          onNext={goToNextStep}
+          onBack={goToPreviousStep}
+        />
+      );
+
+    case 'body_stats':
+      return (
+        <BodyStatsScreen
+          currentWeight={currentWeightInput}
+          targetWeight={targetWeightInput}
+          weightUnit={data.weightUnit}
+          onCurrentWeightChange={setCurrentWeightInput}
+          onTargetWeightChange={setTargetWeightInput}
+          onUnitChange={(unit: WeightUnit) => updateData('weightUnit', unit)}
+          onNext={goToNextStep}
+          onBack={goToPreviousStep}
+        />
+      );
+
+    case 'limitations':
+      return (
+        <LimitationsScreen
+          value={data.limitations}
+          otherText={data.limitationsOther}
+          onChange={(limitations: Limitation[]) =>
+            updateData('limitations', limitations)
+          }
+          onOtherTextChange={(text: string) =>
+            updateData('limitationsOther', text)
+          }
+          onNext={handleComplete}
+          onBack={goToPreviousStep}
+        />
+      );
+
+    default:
+      return <WelcomeScreen onNext={goToNextStep} />;
+  }
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000',
-  },
-  orbContainer: {
-    ...StyleSheet.absoluteFillObject,
-    opacity: 0.9,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  header: {
-    paddingTop: Spacing.xl,
-    paddingHorizontal: Spacing.xl,
-  },
-  logo: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 4,
-    opacity: 0.9,
-  },
-  textContainer: {
-    paddingHorizontal: Spacing.xl,
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 42,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    lineHeight: 50,
-    marginBottom: Spacing.md,
-  },
-  subtitle: {
-    fontSize: 18,
-    color: 'rgba(255, 255, 255, 0.7)',
-    textAlign: 'center',
-    lineHeight: 26,
-    maxWidth: 300,
-  },
-  footer: {
-    paddingHorizontal: Spacing.xl,
-    paddingBottom: Spacing.xl,
-    gap: Spacing.lg,
-  },
-  button: {
-    backgroundColor: '#FFFFFF',
-    paddingVertical: Spacing.md + 2,
-    borderRadius: BorderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonPressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.98 }],
-  },
-  buttonText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#000000',
-  },
-  terms: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.5)',
-    textAlign: 'center',
-  },
-});

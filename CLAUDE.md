@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Forge** is a workout tracking app for lifters. Users log workouts, track exercises with weights and reps, monitor progress over time, and celebrate personal records (PRs). Default unit is lbs with kg support.
+**Forge** is the first true AI workout tool. Users log workouts, track exercises with weights and reps, monitor progress over time, and celebrate personal records (PRs). Default unit is lbs with kg support.
 
 ## Development Commands
 
@@ -28,13 +28,14 @@ npm run lint
 - Expo Router (file-based routing)
 - TypeScript with strict mode
 - Supabase (auth + database)
-- Experiments: typed routes, React Compiler
+- @shopify/react-native-skia (GPU shader animations)
+- react-native-reanimated (animations)
 
 ### File-Based Routing
 ```
 app/
 ├── _layout.tsx        # Root: AuthProvider, splash, navigation logic
-├── onboarding.tsx     # 4-slide intro (first launch)
+├── onboarding.tsx     # Single-screen intro with Skia Orb animation
 ├── auth.tsx           # Google OAuth + magic link
 ├── profile-setup.tsx  # Profile completion after auth
 └── (tabs)/
@@ -51,7 +52,7 @@ import { supabase } from '@/lib/supabase';
 ```
 
 ### Authentication Flow
-1. **Onboarding** → 4-slide intro stored in AsyncStorage (`@forge/onboarding_complete`)
+1. **Onboarding** → Single-screen intro stored in AsyncStorage (`@forge/onboarding_complete`)
 2. **Guest mode** → Unauthenticated users see tabs with sign-in prompts
 3. **Auth** → Google OAuth or email magic link via Supabase
 4. **Profile setup** → New users complete profile (checks `user_metadata.profile_complete`)
@@ -73,20 +74,13 @@ All in `constants/theme.ts`:
 - `Spacing` - xs(4), sm(8), md(16), lg(24), xl(32), xxl(48)
 - `BorderRadius` - sm(8), md(12), lg(16), xl(24), full(9999)
 
-### Component Organization
-```
-components/
-├── BackButton.tsx           # Reusable back navigation
-├── haptic-tab.tsx           # Tab bar with haptic feedback
-├── onboarding/              # Onboarding slide system
-│   ├── OnboardingSlide.tsx
-│   ├── OnboardingDots.tsx
-│   └── OnboardingButton.tsx
-└── ui/
-    └── icon-symbol.tsx      # SF Symbols wrapper
-```
+### Skia Shader Animations
+The `components/Orb.tsx` component uses `@shopify/react-native-skia` with GLSL shaders for GPU-accelerated visual effects:
+- Uses `Skia.RuntimeEffect.Make()` for custom shader compilation
+- Animated via `useClock()` and `useDerivedValue()` from reanimated
+- Props: `hue`, `intensity` (SharedValue), `autoRotate`, `hueByIntensity`
 
 ### Supabase Backend
-Environment variables:
+Environment variables in `.env`:
 - `EXPO_PUBLIC_SUPABASE_URL`
 - `EXPO_PUBLIC_SUPABASE_ANON_KEY`

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -14,9 +14,11 @@ import {
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
 import { router } from 'expo-router';
+import { makeMutable } from 'react-native-reanimated';
 import { supabase } from '@/lib/supabase';
-import { Brand, Spacing, BorderRadius, Shadows } from '@/constants/theme';
+import { Brand, Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { BackButton } from '@/components/BackButton';
+import Orb from '@/components/Orb';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -29,6 +31,7 @@ export default function AuthScreen() {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [magicLinkSent, setMagicLinkSent] = useState(false);
+  const orbIntensity = useMemo(() => makeMutable(0.3), []);
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
@@ -100,154 +103,168 @@ export default function AuthScreen() {
 
   if (magicLinkSent) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <BackButton onPress={() => setMagicLinkSent(false)} />
+      <View style={styles.container}>
+        <View style={styles.orbContainer}>
+          <Orb hue={160} intensity={orbIntensity} autoRotate={true} hueByIntensity={true} />
         </View>
-        <View style={styles.content}>
-          <View style={styles.iconContainer}>
-            <View style={styles.iconRing}>
-              <Text style={styles.checkIcon}>✉️</Text>
-            </View>
-            <View style={styles.checkBadge}>
-              <Text style={styles.checkMark}>✓</Text>
-            </View>
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.header}>
+            <BackButton onPress={() => setMagicLinkSent(false)} />
+            <Text style={styles.logo}>FORGE</Text>
+            <View style={styles.headerSpacer} />
           </View>
-
-          <Text style={styles.title}>Check Your Inbox</Text>
-
-          <View style={styles.emailPill}>
-            <Text style={styles.emailPillText}>{email}</Text>
-          </View>
-
-          <View style={styles.stepsContainer}>
-            <View style={styles.step}>
-              <View style={styles.stepNumber}>
-                <Text style={styles.stepNumberText}>1</Text>
+          <View style={styles.content}>
+            <View style={styles.iconContainer}>
+              <View style={styles.iconRing}>
+                <Text style={styles.checkIcon}>✉️</Text>
               </View>
-              <Text style={styles.stepText}>Open your email app</Text>
-            </View>
-            <View style={styles.stepDivider} />
-            <View style={styles.step}>
-              <View style={styles.stepNumber}>
-                <Text style={styles.stepNumberText}>2</Text>
+              <View style={styles.checkBadge}>
+                <Text style={styles.checkMark}>✓</Text>
               </View>
-              <Text style={styles.stepText}>Tap the magic link we sent</Text>
             </View>
-            <View style={styles.stepDivider} />
-            <View style={styles.step}>
-              <View style={styles.stepNumber}>
-                <Text style={styles.stepNumberText}>3</Text>
+
+            <Text style={styles.title}>Check Your Inbox</Text>
+
+            <View style={styles.emailPill}>
+              <Text style={styles.emailPillText}>{email}</Text>
+            </View>
+
+            <View style={styles.stepsContainer}>
+              <View style={styles.step}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>1</Text>
+                </View>
+                <Text style={styles.stepText}>Open your email app</Text>
               </View>
-              <Text style={styles.stepText}>You're in!</Text>
+              <View style={styles.stepDivider} />
+              <View style={styles.step}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>2</Text>
+                </View>
+                <Text style={styles.stepText}>Tap the magic link we sent</Text>
+              </View>
+              <View style={styles.stepDivider} />
+              <View style={styles.step}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <Text style={styles.stepText}>{"You're in!"}</Text>
+              </View>
+            </View>
+
+            <Text style={styles.hint}>
+              {"Didn't receive it? Check your spam folder"}
+            </Text>
+
+            <View style={styles.magicLinkActions}>
+              <Pressable
+                style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
+                onPress={handleMagicLink}
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <ActivityIndicator color={Brand.text} size="small" />
+                ) : (
+                  <Text style={styles.secondaryButtonText}>Resend Link</Text>
+                )}
+              </Pressable>
+
+              <Pressable
+                style={({ pressed }) => [styles.textButton, pressed && styles.buttonPressed]}
+                onPress={() => setMagicLinkSent(false)}
+              >
+                <Text style={styles.textButtonText}>Use Different Email</Text>
+              </Pressable>
             </View>
           </View>
-
-          <Text style={styles.hint}>
-            Didn't receive it? Check your spam folder
-          </Text>
-
-          <View style={styles.magicLinkActions}>
-            <Pressable
-              style={({ pressed }) => [styles.resendButton, pressed && styles.pressed]}
-              onPress={handleMagicLink}
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <ActivityIndicator color={Brand.primary} size="small" />
-              ) : (
-                <Text style={styles.resendButtonText}>Resend Link</Text>
-              )}
-            </Pressable>
-
-            <Pressable
-              style={({ pressed }) => [styles.changeEmailButton, pressed && styles.pressed]}
-              onPress={() => setMagicLinkSent(false)}
-            >
-              <Text style={styles.changeEmailText}>Use Different Email</Text>
-            </Pressable>
-          </View>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <BackButton />
+    <View style={styles.container}>
+      <View style={styles.orbContainer}>
+        <Orb hue={200} intensity={orbIntensity} autoRotate={true} hueByIntensity={true} />
       </View>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
-      >
-        <View style={styles.content}>
-          <Text style={styles.logo}>🏋️</Text>
-          <Text style={styles.title}>Join Forge</Text>
-          <Text style={styles.subtitle}>
-            Track workouts, crush PRs, build strength
-          </Text>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.header}>
+          <BackButton />
+          <Text style={styles.logo}>FORGE</Text>
+          <View style={styles.headerSpacer} />
+        </View>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.keyboardView}
+        >
+          <View style={styles.content}>
+            <Text style={styles.heroEmoji}>🏋️</Text>
+            <Text style={styles.title}>Join Forge</Text>
+            <Text style={styles.subtitle}>
+              Track workouts, crush PRs, build strength
+            </Text>
 
-          <Pressable
-            style={({ pressed }) => [
-              styles.googleButton,
-              pressed && styles.pressed,
-              isLoading && styles.disabled,
-            ]}
-            onPress={handleGoogleSignIn}
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <ActivityIndicator color="#000" />
-            ) : (
-              <>
-                <Text style={styles.googleIcon}>G</Text>
-                <Text style={styles.googleButtonText}>Continue with Google</Text>
-              </>
-            )}
-          </Pressable>
-
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <View style={styles.emailSection}>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your email"
-              placeholderTextColor={Brand.textTertiary}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!isLoading}
-            />
             <Pressable
               style={({ pressed }) => [
-                styles.magicLinkButton,
-                pressed && styles.pressed,
+                styles.googleButton,
+                pressed && styles.buttonPressed,
                 isLoading && styles.disabled,
               ]}
-              onPress={handleMagicLink}
+              onPress={handleGoogleSignIn}
               disabled={isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={Brand.text} />
               ) : (
-                <Text style={styles.magicLinkButtonText}>Send Magic Link</Text>
+                <>
+                  <Text style={styles.googleIcon}>G</Text>
+                  <Text style={styles.googleButtonText}>Continue with Google</Text>
+                </>
               )}
             </Pressable>
-          </View>
 
-          <Text style={styles.terms}>
-            By continuing, you agree to our Terms of Service and Privacy Policy
-          </Text>
-        </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+            <View style={styles.divider}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>or</Text>
+              <View style={styles.dividerLine} />
+            </View>
+
+            <View style={styles.emailSection}>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your email"
+                placeholderTextColor={Brand.textTertiary}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!isLoading}
+              />
+              <Pressable
+                style={({ pressed }) => [
+                  styles.primaryButton,
+                  pressed && styles.buttonPressed,
+                  isLoading && styles.disabled,
+                ]}
+                onPress={handleMagicLink}
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <ActivityIndicator color="#000000" />
+                ) : (
+                  <Text style={styles.primaryButtonText}>Send Magic Link</Text>
+                )}
+              </Pressable>
+            </View>
+
+            <Text style={styles.terms}>
+              By continuing, you agree to our Terms of Service and Privacy Policy
+            </Text>
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -256,9 +273,28 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Brand.background,
   },
+  orbContainer: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.4,
+  },
+  safeArea: {
+    flex: 1,
+  },
   header: {
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.lg,
+  },
+  logo: {
+    ...Typography.logo,
+    color: Brand.text,
+    opacity: 0.9,
+  },
+  headerSpacer: {
+    width: 44,
   },
   keyboardView: {
     flex: 1,
@@ -269,18 +305,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  logo: {
+  heroEmoji: {
     fontSize: 64,
     marginBottom: Spacing.lg,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
+    ...Typography.displayMedium,
     color: Brand.text,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 16,
+    ...Typography.bodyLarge,
     color: Brand.textSecondary,
     textAlign: 'center',
     marginTop: Spacing.sm,
@@ -290,15 +325,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Brand.backgroundSecondary,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderWidth: 1,
-    borderColor: Brand.cardBorder,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
     borderRadius: BorderRadius.full,
     width: '100%',
     gap: Spacing.sm,
-    ...Shadows.card,
   },
   googleIcon: {
     fontSize: 20,
@@ -306,11 +340,10 @@ const styles = StyleSheet.create({
     color: '#4285F4',
   },
   googleButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...Typography.labelLarge,
     color: Brand.text,
   },
-  pressed: {
+  buttonPressed: {
     opacity: 0.8,
     transform: [{ scale: 0.98 }],
   },
@@ -326,40 +359,59 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: Brand.cardBorder,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   dividerText: {
+    ...Typography.bodySmall,
     color: Brand.textTertiary,
     paddingHorizontal: Spacing.md,
-    fontSize: 14,
   },
   emailSection: {
     width: '100%',
     gap: Spacing.md,
   },
   input: {
-    backgroundColor: Brand.backgroundSecondary,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderWidth: 1,
-    borderColor: Brand.cardBorder,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
     borderRadius: BorderRadius.lg,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
-    fontSize: 16,
+    ...Typography.bodyMedium,
     color: Brand.text,
   },
-  magicLinkButton: {
+  primaryButton: {
     backgroundColor: Brand.primary,
+    paddingVertical: Spacing.md + 2,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+  },
+  primaryButtonText: {
+    ...Typography.labelLarge,
+    color: '#000000',
+  },
+  secondaryButton: {
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.full,
     alignItems: 'center',
   },
-  magicLinkButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
+  secondaryButtonText: {
+    ...Typography.labelLarge,
+    color: Brand.text,
+  },
+  textButton: {
+    paddingVertical: Spacing.sm,
+    alignItems: 'center',
+  },
+  textButtonText: {
+    ...Typography.bodyMedium,
+    color: Brand.textSecondary,
   },
   terms: {
-    fontSize: 12,
+    ...Typography.labelSmall,
     color: Brand.textTertiary,
     textAlign: 'center',
     marginTop: Spacing.xl,
@@ -374,9 +426,9 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: Brand.backgroundSecondary,
-    borderWidth: 2,
-    borderColor: Brand.cardBorder,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -402,9 +454,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   emailPill: {
-    backgroundColor: Brand.backgroundSecondary,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderWidth: 1,
-    borderColor: Brand.primary,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: BorderRadius.full,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.lg,
@@ -412,18 +464,17 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   emailPillText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: Brand.primary,
+    ...Typography.labelMedium,
+    color: Brand.text,
   },
   stepsContainer: {
-    backgroundColor: Brand.backgroundSecondary,
-    borderRadius: BorderRadius.lg,
+    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    borderRadius: BorderRadius.xl,
     padding: Spacing.lg,
     width: '100%',
     gap: Spacing.sm,
     borderWidth: 1,
-    borderColor: Brand.cardBorder,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   step: {
     flexDirection: 'row',
@@ -434,30 +485,29 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: Brand.background,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderWidth: 1,
-    borderColor: Brand.cardBorder,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepNumberText: {
-    fontSize: 13,
-    fontWeight: '600',
+    ...Typography.labelSmall,
     color: Brand.textSecondary,
   },
   stepText: {
-    fontSize: 15,
+    ...Typography.bodyMedium,
     color: Brand.text,
     flex: 1,
   },
   stepDivider: {
     width: 1,
     height: 12,
-    backgroundColor: Brand.cardBorder,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     marginLeft: 13,
   },
   hint: {
-    fontSize: 14,
+    ...Typography.bodySmall,
     color: Brand.textTertiary,
     textAlign: 'center',
     marginTop: Spacing.xl,
@@ -467,26 +517,5 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: Spacing.md,
     marginTop: Spacing.xl,
-  },
-  resendButton: {
-    backgroundColor: Brand.backgroundSecondary,
-    borderWidth: 1,
-    borderColor: Brand.primary,
-    paddingVertical: Spacing.md,
-    borderRadius: BorderRadius.full,
-    alignItems: 'center',
-  },
-  resendButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Brand.primary,
-  },
-  changeEmailButton: {
-    paddingVertical: Spacing.sm,
-    alignItems: 'center',
-  },
-  changeEmailText: {
-    fontSize: 14,
-    color: Brand.textSecondary,
   },
 });

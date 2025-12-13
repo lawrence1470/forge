@@ -1,13 +1,18 @@
 import { View, Text, StyleSheet, SafeAreaView, Pressable, ScrollView } from 'react-native';
+import { useMemo } from 'react';
 import { router } from 'expo-router';
-import { Brand, Spacing, BorderRadius, Shadows } from '@/constants/theme';
+import { makeMutable } from 'react-native-reanimated';
+import { Brand, Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
+import Orb from '@/components/Orb';
 
 export default function ProfileScreen() {
   const { session, signOut } = useAuth();
   const isSignedIn = !!session;
   const userName = session?.user?.user_metadata?.full_name || 'User';
   const userEmail = session?.user?.email || '';
+  const avatarColor = session?.user?.user_metadata?.avatar_color || Brand.accentPurple;
+  const orbIntensity = useMemo(() => makeMutable(0.2), []);
 
   const handleSignOut = async () => {
     await signOut();
@@ -16,127 +21,114 @@ export default function ProfileScreen() {
 
   if (!isSignedIn) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Profile</Text>
+      <View style={styles.container}>
+        <View style={styles.orbContainer}>
+          <Orb hue={280} intensity={orbIntensity} autoRotate={true} hueByIntensity={true} />
         </View>
-        <View style={styles.guestContent}>
-          <View style={styles.guestCard}>
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.header}>
+            <Text style={styles.logo}>FORGE</Text>
+          </View>
+          <View style={styles.guestContent}>
             <View style={styles.guestAvatar}>
               <Text style={styles.guestAvatarText}>👤</Text>
             </View>
-            <Text style={styles.guestTitle}>Sign in to view your profile</Text>
-            <Text style={styles.guestDescription}>
-              Track your workouts, save your progress, and more
+            <Text style={styles.guestTitle}>Your Profile</Text>
+            <Text style={styles.guestSubtitle}>
+              Sign in to track your workouts and see your progress
             </Text>
             <Pressable
-              style={({ pressed }) => [styles.signInButton, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}
               onPress={() => router.push('/auth')}
             >
-              <Text style={styles.signInButtonText}>Sign In</Text>
+              <Text style={styles.primaryButtonText}>Sign In</Text>
             </Pressable>
           </View>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Profile</Text>
-        </View>
-
-        {/* Profile Card */}
-        <View style={styles.profileCard}>
-          <View style={styles.avatarContainer}>
-            <Text style={styles.avatarText}>
-              {userName.charAt(0).toUpperCase()}
-            </Text>
+    <View style={styles.container}>
+      <View style={styles.orbContainer}>
+        <Orb hue={280} intensity={orbIntensity} autoRotate={true} hueByIntensity={true} />
+      </View>
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View style={styles.header}>
+            <Text style={styles.logo}>FORGE</Text>
           </View>
-          <Text style={styles.userName}>{userName}</Text>
-          <Text style={styles.userEmail}>{userEmail}</Text>
-        </View>
 
-        {/* Stats Overview */}
-        <View style={styles.statsCard}>
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>0</Text>
-            <Text style={styles.statLabel}>Workouts</Text>
+          {/* Profile Header */}
+          <View style={styles.profileSection}>
+            <View style={[styles.avatar, { backgroundColor: avatarColor }]}>
+              <Text style={styles.avatarText}>
+                {userName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+            <Text style={styles.userName}>{userName}</Text>
+            <Text style={styles.userEmail}>{userEmail}</Text>
           </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>0</Text>
-            <Text style={styles.statLabel}>Hours</Text>
+
+          {/* Stats */}
+          <View style={styles.statsCard}>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>0</Text>
+              <Text style={styles.statLabel}>Workouts</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>0</Text>
+              <Text style={styles.statLabel}>Hours</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>0</Text>
+              <Text style={styles.statLabel}>Streak</Text>
+            </View>
           </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>0</Text>
-            <Text style={styles.statLabel}>Streak</Text>
+
+          {/* Menu Sections */}
+          <View style={styles.menuSection}>
+            <Text style={styles.menuSectionTitle}>Settings</Text>
+            <MenuItem icon="⚙️" label="Preferences" />
+            <MenuItem icon="📏" label="Units & Measurements" />
+            <MenuItem icon="🔔" label="Notifications" />
           </View>
-        </View>
 
-        {/* Menu Section */}
-        <View style={styles.menuSection}>
-          <Text style={styles.menuSectionTitle}>Settings</Text>
+          <View style={styles.menuSection}>
+            <Text style={styles.menuSectionTitle}>Support</Text>
+            <MenuItem icon="❓" label="Help & Support" />
+            <MenuItem icon="📝" label="Send Feedback" />
+          </View>
 
-          <Pressable style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}>
-            <View style={styles.menuItemLeft}>
-              <Text style={styles.menuItemIcon}>⚙️</Text>
-              <Text style={styles.menuItemText}>Preferences</Text>
-            </View>
-            <Text style={styles.menuItemArrow}>›</Text>
-          </Pressable>
+          {/* Sign Out */}
+          <View style={styles.signOutSection}>
+            <Pressable
+              style={({ pressed }) => [styles.signOutButton, pressed && styles.buttonPressed]}
+              onPress={handleSignOut}
+            >
+              <Text style={styles.signOutText}>Sign Out</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </View>
+  );
+}
 
-          <Pressable style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}>
-            <View style={styles.menuItemLeft}>
-              <Text style={styles.menuItemIcon}>📏</Text>
-              <Text style={styles.menuItemText}>Units & Measurements</Text>
-            </View>
-            <Text style={styles.menuItemArrow}>›</Text>
-          </Pressable>
-
-          <Pressable style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}>
-            <View style={styles.menuItemLeft}>
-              <Text style={styles.menuItemIcon}>🔔</Text>
-              <Text style={styles.menuItemText}>Notifications</Text>
-            </View>
-            <Text style={styles.menuItemArrow}>›</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.menuSection}>
-          <Text style={styles.menuSectionTitle}>Support</Text>
-
-          <Pressable style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}>
-            <View style={styles.menuItemLeft}>
-              <Text style={styles.menuItemIcon}>❓</Text>
-              <Text style={styles.menuItemText}>Help & Support</Text>
-            </View>
-            <Text style={styles.menuItemArrow}>›</Text>
-          </Pressable>
-
-          <Pressable style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}>
-            <View style={styles.menuItemLeft}>
-              <Text style={styles.menuItemIcon}>📝</Text>
-              <Text style={styles.menuItemText}>Send Feedback</Text>
-            </View>
-            <Text style={styles.menuItemArrow}>›</Text>
-          </Pressable>
-        </View>
-
-        {/* Sign Out Button */}
-        <View style={styles.signOutSection}>
-          <Pressable
-            style={({ pressed }) => [styles.signOutButton, pressed && styles.pressed]}
-            onPress={handleSignOut}
-          >
-            <Text style={styles.signOutButtonText}>Sign Out</Text>
-          </Pressable>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+function MenuItem({ icon, label }: { icon: string; label: string }) {
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+    >
+      <View style={styles.menuItemLeft}>
+        <Text style={styles.menuItemIcon}>{icon}</Text>
+        <Text style={styles.menuItemLabel}>{label}</Text>
+      </View>
+      <Text style={styles.menuItemArrow}>›</Text>
+    </Pressable>
   );
 }
 
@@ -145,152 +137,140 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Brand.background,
   },
+  orbContainer: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.3,
+  },
+  safeArea: {
+    flex: 1,
+  },
   header: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.lg,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
+  logo: {
+    ...Typography.logo,
     color: Brand.text,
+    opacity: 0.9,
   },
+  // Guest state
   guestContent: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-  },
-  guestCard: {
-    alignItems: 'center',
-    backgroundColor: Brand.card,
-    padding: Spacing.xl,
-    borderRadius: BorderRadius.xxl,
-    borderWidth: 1,
-    borderColor: Brand.cardBorder,
-    width: '100%',
-    ...Shadows.card,
+    paddingHorizontal: Spacing.xl,
+    paddingBottom: Spacing.xxl,
   },
   guestAvatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Brand.backgroundSecondary,
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.xl,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   guestAvatarText: {
-    fontSize: 36,
+    fontSize: 44,
   },
   guestTitle: {
-    fontSize: 20,
-    fontWeight: '600',
+    ...Typography.displayMedium,
     color: Brand.text,
     marginBottom: Spacing.sm,
-    textAlign: 'center',
   },
-  guestDescription: {
-    fontSize: 15,
+  guestSubtitle: {
+    ...Typography.bodyLarge,
     color: Brand.textSecondary,
     textAlign: 'center',
-    marginBottom: Spacing.lg,
-    lineHeight: 22,
+    marginBottom: Spacing.xl,
+    maxWidth: 280,
   },
-  signInButton: {
-    backgroundColor: Brand.primary,
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.xxl,
-    borderRadius: BorderRadius.full,
-  },
-  signInButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
-  profileCard: {
+  // Profile section
+  profileSection: {
     alignItems: 'center',
-    paddingVertical: Spacing.lg,
-    marginHorizontal: Spacing.lg,
-    marginBottom: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
+    paddingBottom: Spacing.xl,
   },
-  avatarContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Brand.primary,
+  avatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.md,
   },
   avatarText: {
-    fontSize: 32,
-    fontWeight: '600',
+    fontSize: 40,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
   userName: {
-    fontSize: 22,
-    fontWeight: '600',
+    ...Typography.headlineLarge,
     color: Brand.text,
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   userEmail: {
-    fontSize: 15,
+    ...Typography.bodyMedium,
     color: Brand.textSecondary,
   },
+  // Stats
   statsCard: {
     flexDirection: 'row',
-    marginHorizontal: Spacing.lg,
-    backgroundColor: Brand.card,
+    marginHorizontal: Spacing.xl,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderRadius: BorderRadius.xl,
     padding: Spacing.lg,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.xl,
     borderWidth: 1,
-    borderColor: Brand.cardBorder,
-    ...Shadows.card,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   statItem: {
     flex: 1,
     alignItems: 'center',
   },
   statValue: {
-    fontSize: 24,
-    fontWeight: '700',
+    ...Typography.headlineLarge,
     color: Brand.text,
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   statLabel: {
-    fontSize: 13,
+    ...Typography.labelSmall,
     color: Brand.textSecondary,
   },
   statDivider: {
     width: 1,
-    backgroundColor: Brand.cardBorder,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     marginVertical: Spacing.xs,
   },
+  // Menu
   menuSection: {
-    marginHorizontal: Spacing.lg,
+    marginHorizontal: Spacing.xl,
     marginBottom: Spacing.lg,
   },
   menuSectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Brand.textSecondary,
+    ...Typography.labelSmall,
+    color: Brand.textTertiary,
     marginBottom: Spacing.sm,
-    paddingHorizontal: Spacing.sm,
+    marginLeft: Spacing.sm,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Brand.card,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderRadius: BorderRadius.lg,
     padding: Spacing.md,
     marginBottom: Spacing.sm,
     borderWidth: 1,
-    borderColor: Brand.cardBorder,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   menuItemPressed: {
-    backgroundColor: Brand.backgroundSecondary,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   menuItemLeft: {
     flexDirection: 'row',
@@ -300,34 +280,45 @@ const styles = StyleSheet.create({
   menuItemIcon: {
     fontSize: 20,
   },
-  menuItemText: {
-    fontSize: 16,
+  menuItemLabel: {
+    ...Typography.bodyMedium,
     color: Brand.text,
   },
   menuItemArrow: {
     fontSize: 22,
     color: Brand.textTertiary,
   },
+  // Sign out
   signOutSection: {
-    marginHorizontal: Spacing.lg,
+    marginHorizontal: Spacing.xl,
     marginTop: Spacing.md,
     marginBottom: Spacing.xxl,
   },
   signOutButton: {
-    backgroundColor: Brand.backgroundSecondary,
+    backgroundColor: 'rgba(255, 107, 107, 0.1)',
     borderWidth: 1,
-    borderColor: Brand.accent,
+    borderColor: 'rgba(255, 107, 107, 0.3)',
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.full,
     alignItems: 'center',
   },
-  signOutButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
+  signOutText: {
+    ...Typography.labelLarge,
     color: Brand.accent,
   },
-  pressed: {
-    opacity: 0.8,
+  // Buttons
+  primaryButton: {
+    backgroundColor: Brand.primary,
+    paddingVertical: Spacing.md + 2,
+    paddingHorizontal: Spacing.xxl,
+    borderRadius: BorderRadius.full,
+  },
+  buttonPressed: {
+    opacity: 0.9,
     transform: [{ scale: 0.98 }],
+  },
+  primaryButtonText: {
+    ...Typography.labelLarge,
+    color: '#000000',
   },
 });

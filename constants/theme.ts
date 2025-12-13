@@ -1,40 +1,44 @@
 /**
  * Theme configuration for Forge app
- * Clean, light theme inspired by modern fitness app design
+ * Dark theme with bold typography inspired by onboarding design
  */
 
 import { Platform } from 'react-native';
 
-// Brand colors - Light theme with dark accents
+// Brand colors - Dark theme with white accents
 export const Brand = {
-  // Primary accent - dark/black for buttons and key elements
-  primary: '#1A1A1A',
-  primaryLight: '#333333',
+  // Primary accent - white for buttons and key elements
+  primary: '#FFFFFF',
+  primaryDark: '#E5E5E5',
 
   // Backgrounds
-  background: '#FFFFFF',
-  backgroundSecondary: '#F8F8F8',
-  surface: '#FFFFFF',
+  background: '#000000',
+  backgroundSecondary: '#0D0D0D',
+  backgroundTertiary: '#1A1A1A',
+  surface: '#0D0D0D',
 
   // Cards
-  card: '#FFFFFF',
-  cardBorder: '#F0F0F0',
-  cardShadow: 'rgba(0, 0, 0, 0.06)',
+  card: '#1A1A1A',
+  cardBorder: 'rgba(255, 255, 255, 0.1)',
+  cardShadow: 'rgba(0, 0, 0, 0.3)',
 
   // Text
-  text: '#1A1A1A',
-  textSecondary: '#8E8E93',
-  textTertiary: '#AEAEB2',
+  text: '#FFFFFF',
+  textSecondary: 'rgba(255, 255, 255, 0.7)',
+  textTertiary: 'rgba(255, 255, 255, 0.5)',
+  textMuted: 'rgba(255, 255, 255, 0.3)',
 
   // Accent colors for stats/highlights
-  accent: '#FF6B6B',      // Heart rate, alerts
-  accentGreen: '#34C759', // Success, active
-  accentPurple: '#AF52DE', // Charts, progress
-  accentBlue: '#007AFF',  // Links, info
+  accent: '#FF6B6B',
+  accentGreen: '#34C759',
+  accentPurple: '#AF52DE',
+  accentBlue: '#007AFF',
+  accentCyan: '#4CC9F0',
 
-  // Legacy dark values (for tab bar)
-  dark: '#1A1A1A',
-  darkCard: '#2A2A2A',
+  // Legacy values for compatibility
+  dark: '#000000',
+  darkCard: '#1A1A1A',
+  darkCardBorder: 'rgba(255, 255, 255, 0.1)',
 };
 
 export const Colors = {
@@ -44,21 +48,96 @@ export const Colors = {
     background: Brand.background,
     tint: Brand.primary,
     icon: Brand.textSecondary,
-    tabIconDefault: Brand.textSecondary,
+    tabIconDefault: Brand.textTertiary,
     tabIconSelected: Brand.primary,
     card: Brand.card,
     cardBorder: Brand.cardBorder,
   },
   dark: {
     text: '#FFFFFF',
-    textSecondary: '#9BA1A6',
-    background: '#0D0D0D',
+    textSecondary: 'rgba(255, 255, 255, 0.7)',
+    background: '#000000',
     tint: '#FFFFFF',
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
+    icon: 'rgba(255, 255, 255, 0.7)',
+    tabIconDefault: 'rgba(255, 255, 255, 0.5)',
     tabIconSelected: '#FFFFFF',
     card: '#1A1A1A',
-    cardBorder: '#2A2A2A',
+    cardBorder: 'rgba(255, 255, 255, 0.1)',
+  },
+};
+
+// Typography scales matching onboarding style
+export const Typography = {
+  // Display - Hero titles
+  displayLarge: {
+    fontSize: 42,
+    fontWeight: '700' as const,
+    lineHeight: 50,
+    letterSpacing: -0.5,
+  },
+  displayMedium: {
+    fontSize: 32,
+    fontWeight: '700' as const,
+    lineHeight: 40,
+    letterSpacing: -0.3,
+  },
+
+  // Headlines
+  headlineLarge: {
+    fontSize: 28,
+    fontWeight: '700' as const,
+    lineHeight: 36,
+  },
+  headlineMedium: {
+    fontSize: 24,
+    fontWeight: '600' as const,
+    lineHeight: 32,
+  },
+  headlineSmall: {
+    fontSize: 20,
+    fontWeight: '600' as const,
+    lineHeight: 28,
+  },
+
+  // Body text
+  bodyLarge: {
+    fontSize: 18,
+    fontWeight: '400' as const,
+    lineHeight: 26,
+  },
+  bodyMedium: {
+    fontSize: 16,
+    fontWeight: '400' as const,
+    lineHeight: 24,
+  },
+  bodySmall: {
+    fontSize: 14,
+    fontWeight: '400' as const,
+    lineHeight: 20,
+  },
+
+  // Labels
+  labelLarge: {
+    fontSize: 16,
+    fontWeight: '600' as const,
+    lineHeight: 24,
+  },
+  labelMedium: {
+    fontSize: 14,
+    fontWeight: '600' as const,
+    lineHeight: 20,
+  },
+  labelSmall: {
+    fontSize: 12,
+    fontWeight: '500' as const,
+    lineHeight: 16,
+  },
+
+  // Logo style
+  logo: {
+    fontSize: 20,
+    fontWeight: '800' as const,
+    letterSpacing: 4,
   },
 };
 
@@ -101,20 +180,27 @@ export const BorderRadius = {
   full: 9999,
 };
 
-// Shadow presets for cards
+// Shadow presets for cards on dark backgrounds
 export const Shadows = {
   card: {
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 5,
   },
   cardLarge: {
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 24,
+    elevation: 8,
+  },
+  glow: {
+    shadowColor: '#FFFFFF',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 20,
+    elevation: 0,
   },
 };

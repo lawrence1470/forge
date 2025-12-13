@@ -8,7 +8,7 @@ import * as Linking from 'expo-linking';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { isOnboardingComplete } from '@/lib/storage';
+import { isOnboardingComplete, resetOnboarding } from '@/lib/storage';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { Brand } from '@/constants/theme';
@@ -71,7 +71,11 @@ function RootLayoutNav() {
   useEffect(() => {
     async function prepare() {
       try {
+        // DEV: Uncomment next line to force-reset onboarding for testing
+        await resetOnboarding();
+
         const completed = await isOnboardingComplete();
+        console.log('Onboarding completed:', completed);
         setShowOnboarding(!completed);
       } catch (e) {
         console.error('Error checking onboarding status:', e);
