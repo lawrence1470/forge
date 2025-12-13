@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, SafeAreaView, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import MiniOrb from '@/components/MiniOrb';
-import { Brand, Spacing, BorderRadius } from '@/constants/theme';
+import { OnboardingNav } from './OnboardingNav';
+import { Brand, Spacing } from '@/constants/theme';
 
 interface OnboardingLayoutProps {
   children: React.ReactNode;
@@ -40,42 +41,15 @@ export function OnboardingLayout({
         >
           {/* Header */}
           <View style={styles.header}>
-            <View style={styles.headerLeft}>
-              {onBack && (
-                <Pressable
-                  style={({ pressed }) => [styles.backButton, pressed && styles.buttonPressed]}
-                  onPress={onBack}
-                >
-                  <Text style={styles.backText}>←</Text>
-                </Pressable>
-              )}
-            </View>
             <Text style={styles.logo}>FORGE</Text>
-            <View style={styles.headerRight}>
-              {showSkip && onSkip && (
-                <Pressable
-                  style={({ pressed }) => [styles.skipButton, pressed && styles.buttonPressed]}
-                  onPress={onSkip}
-                >
-                  <Text style={styles.skipText}>SKIP</Text>
-                </Pressable>
-              )}
-            </View>
-          </View>
-
-          {/* Progress */}
-          <View style={styles.progressContainer}>
-            <View style={styles.progressBar}>
-              <View
-                style={[
-                  styles.progressFill,
-                  { width: `${(currentStep / totalSteps) * 100}%` },
-                ]}
-              />
-            </View>
-            <Text style={styles.progressText}>
-              {currentStep} OF {totalSteps}
-            </Text>
+            {showSkip && onSkip && (
+              <Pressable
+                style={({ pressed }) => [styles.skipButton, pressed && styles.buttonPressed]}
+                onPress={onSkip}
+              >
+                <Text style={styles.skipText}>SKIP</Text>
+              </Pressable>
+            )}
           </View>
 
           {/* Content */}
@@ -96,23 +70,15 @@ export function OnboardingLayout({
             <View style={styles.content}>{children}</View>
           </ScrollView>
 
-          {/* Footer */}
-          <View style={styles.footer}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.nextButton,
-                pressed && styles.buttonPressed,
-                nextDisabled && styles.nextButtonDisabled,
-              ]}
-              onPress={onNext}
-              disabled={nextDisabled}
-            >
-              <Text style={[styles.nextButtonText, nextDisabled && styles.nextButtonTextDisabled]}>
-                {nextLabel}
-              </Text>
-              <Text style={[styles.nextArrow, nextDisabled && styles.nextButtonTextDisabled]}>→</Text>
-            </Pressable>
-          </View>
+          {/* Animated Navigation Footer */}
+          <OnboardingNav
+            currentStep={currentStep}
+            totalSteps={totalSteps}
+            onBack={onBack}
+            onNext={onNext}
+            nextDisabled={nextDisabled}
+            nextLabel={nextLabel}
+          />
         </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
@@ -133,17 +99,11 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.md,
     paddingBottom: Spacing.sm,
-  },
-  headerLeft: {
-    width: 44,
-  },
-  headerRight: {
-    width: 44,
-    alignItems: 'flex-end',
+    position: 'relative',
   },
   logo: {
     fontSize: 18,
@@ -152,19 +112,9 @@ const styles = StyleSheet.create({
     letterSpacing: 4,
     opacity: 0.9,
   },
-  backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backText: {
-    fontSize: 20,
-    color: Brand.text,
-  },
   skipButton: {
+    position: 'absolute',
+    right: Spacing.xl,
     paddingVertical: Spacing.xs,
     paddingHorizontal: Spacing.sm,
   },
@@ -177,37 +127,13 @@ const styles = StyleSheet.create({
   buttonPressed: {
     opacity: 0.7,
   },
-  progressContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.xl,
-    paddingBottom: Spacing.lg,
-    gap: Spacing.md,
-  },
-  progressBar: {
-    flex: 1,
-    height: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 2,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: Brand.primary,
-    borderRadius: 2,
-  },
-  progressText: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 2,
-    color: Brand.textTertiary,
-  },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.md,
   },
   titleContainer: {
     marginBottom: Spacing.xl,
@@ -234,36 +160,5 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-  },
-  footer: {
-    paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
-  },
-  nextButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Brand.primary,
-    paddingVertical: Spacing.md + 2,
-    borderRadius: BorderRadius.full,
-    gap: Spacing.sm,
-  },
-  nextButtonDisabled: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  nextButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 2,
-    color: '#000000',
-  },
-  nextButtonTextDisabled: {
-    color: Brand.textTertiary,
-  },
-  nextArrow: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#000000',
   },
 });
