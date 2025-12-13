@@ -52,6 +52,13 @@ export function OnboardingLayout({
             )}
           </View>
 
+          {/* Step Navigation - moved to top */}
+          <OnboardingNav
+            currentStep={currentStep}
+            totalSteps={totalSteps}
+            onBack={onBack}
+          />
+
           {/* Content */}
           <ScrollView
             style={styles.scrollView}
@@ -70,15 +77,25 @@ export function OnboardingLayout({
             <View style={styles.content}>{children}</View>
           </ScrollView>
 
-          {/* Animated Navigation Footer */}
-          <OnboardingNav
-            currentStep={currentStep}
-            totalSteps={totalSteps}
-            onBack={onBack}
-            onNext={onNext}
-            nextDisabled={nextDisabled}
-            nextLabel={nextLabel}
-          />
+          {/* Footer with Continue Button */}
+          <View style={styles.footer}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.continueButton,
+                nextDisabled && styles.continueButtonDisabled,
+                pressed && !nextDisabled && styles.buttonPressed,
+              ]}
+              onPress={onNext}
+              disabled={nextDisabled}
+            >
+              <Text style={[
+                styles.continueButtonText,
+                nextDisabled && styles.continueButtonTextDisabled,
+              ]}>
+                {nextLabel}
+              </Text>
+            </Pressable>
+          </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
@@ -160,5 +177,28 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  footer: {
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.lg,
+  },
+  continueButton: {
+    backgroundColor: Brand.primary,
+    borderRadius: 12,
+    paddingVertical: Spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  continueButtonDisabled: {
+    backgroundColor: '#333',
+  },
+  continueButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 2,
+    color: '#000',
+  },
+  continueButtonTextDisabled: {
+    color: '#666',
   },
 });
