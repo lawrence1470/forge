@@ -32,6 +32,8 @@ import {
   setOnboardingComplete,
   saveOnboardingProgress,
   getOnboardingProgress,
+  clearOnboardingProgress,
+  isOnboardingComplete,
 } from '@/lib/storage';
 import { Brand, Spacing } from '@/constants/theme';
 
@@ -57,7 +59,7 @@ const STEP_ORDER: OnboardingStep[] = [
 ];
 
 // Total steps excluding welcome (welcome doesn't show nav)
-const TOTAL_NAV_STEPS = 6;
+const TOTAL_NAV_STEPS = 7;
 
 export default function OnboardingScreen() {
   const [isLoading, setIsLoading] = useState(true);
@@ -76,6 +78,13 @@ export default function OnboardingScreen() {
   useEffect(() => {
     const loadSavedState = async () => {
       try {
+        // Check if onboarding is already complete
+        const completed = await isOnboardingComplete();
+        if (completed) {
+          router.replace('/auth');
+          return;
+        }
+
         const [savedData, savedProgress] = await Promise.all([
           getOnboardingData(),
           getOnboardingProgress(),
@@ -87,6 +96,15 @@ export default function OnboardingScreen() {
 
         if (savedProgress) {
           const step = savedProgress.currentStep as OnboardingStep;
+
+          // If user was on the last step (limitations), auto-complete onboarding
+          if (step === 'limitations') {
+            await setOnboardingComplete();
+            await clearOnboardingProgress();
+            router.replace('/auth');
+            return;
+          }
+
           if (STEP_ORDER.includes(step)) {
             setCurrentStep(step);
           }
@@ -103,28 +121,22 @@ export default function OnboardingScreen() {
     loadSavedState();
   }, []);
 
-  // Save progress whenever step or weight inputs change
-  useEffect(() => {
-    if (!isLoading) {
-      saveOnboardingProgress({
-        currentStep,
-        currentWeightInput,
-        targetWeightInput,
-      });
-    }
-  }, [currentStep, currentWeightInput, targetWeightInput, isLoading]);
-
-  // Save data whenever it changes
-  useEffect(() => {
-    if (!isLoading) {
-      saveOnboardingData(data);
-    }
-  }, [data, isLoading]);
+  // Helper to save current progress
+  const saveProgress = (step: OnboardingStep, weightCurrent: string, weightTarget: string) => {
+    saveOnboardingProgress({
+      currentStep: step,
+      currentWeightInput: weightCurrent,
+      targetWeightInput: weightTarget,
+    });
+  };
 
   const goToNextStep = () => {
     const nextIndex = currentStepIndex + 1;
     if (nextIndex < STEP_ORDER.length) {
-      setCurrentStep(STEP_ORDER[nextIndex]);
+      const nextStep = STEP_ORDER[nextIndex];
+      setCurrentStep(nextStep);
+      // Save progress immediately with the NEW step
+      saveProgress(nextStep, currentWeightInput, targetWeightInput);
     } else {
       handleComplete();
     }
@@ -133,7 +145,10 @@ export default function OnboardingScreen() {
   const goToPreviousStep = () => {
     const prevIndex = currentStepIndex - 1;
     if (prevIndex >= 0) {
-      setCurrentStep(STEP_ORDER[prevIndex]);
+      const prevStep = STEP_ORDER[prevIndex];
+      setCurrentStep(prevStep);
+      // Save progress immediately with the NEW step
+      saveProgress(prevStep, currentWeightInput, targetWeightInput);
     }
   };
 
@@ -145,20 +160,26 @@ export default function OnboardingScreen() {
       targetWeight: targetWeightInput ? parseFloat(targetWeightInput) : null,
     };
 
-    // Save onboarding data
+    // Save onboarding data and mark complete
     await saveOnboardingData(finalData);
     await setOnboardingComplete();
+    await clearOnboardingProgress();
 
     // Navigate to auth screen
     router.replace('/auth');
   };
 
-  // Update data helpers
+  // Update data helpers - save immediately to prevent data loss
   const updateData = <K extends keyof OnboardingData>(
     key: K,
     value: OnboardingData[K]
   ) => {
-    setData((prev) => ({ ...prev, [key]: value }));
+    setData((prev) => {
+      const newData = { ...prev, [key]: value };
+      // Save data immediately to storage
+      saveOnboardingData(newData);
+      return newData;
+    });
   };
 
   // Check if we can proceed (validation per step)

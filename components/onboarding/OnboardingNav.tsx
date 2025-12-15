@@ -17,14 +17,15 @@ type AnimatedIconProps = {
   size?: number;
 } & MotiProps;
 
-// Step configuration with Lucide icons
+// Step configuration with Lucide icons (matches STEP_ORDER in onboarding.tsx)
 const STEP_CONFIG: { icon: string; label: string }[] = [
-  { icon: "Target", label: "GOAL" },
-  { icon: "Calendar", label: "SCHEDULE" },
-  { icon: "Dumbbell", label: "EQUIPMENT" },
-  { icon: "Focus", label: "FOCUS" },
-  { icon: "Scale", label: "STATS" },
-  { icon: "ShieldCheck", label: "LIMITS" },
+  { icon: "Target", label: "GOAL" },           // fitness_goal
+  { icon: "TrendingUp", label: "EXPERIENCE" }, // experience
+  { icon: "Calendar", label: "SCHEDULE" },     // schedule
+  { icon: "Dumbbell", label: "EQUIPMENT" },    // equipment
+  { icon: "Focus", label: "FOCUS" },           // focus_areas
+  { icon: "Scale", label: "STATS" },           // body_stats
+  { icon: "ShieldCheck", label: "LIMITS" },    // limitations
 ];
 
 // Constants - compact spacing
@@ -157,10 +158,12 @@ const styles = StyleSheet.create({
   tabsWrapper: {
     flex: 1,
     alignItems: "flex-end",
+    overflow: "hidden",
   },
   stepsContainer: {
     flexDirection: "row",
     gap: _spacing,
+    flexShrink: 1,
   },
   stepTab: {
     borderRadius: 6,
@@ -170,8 +173,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
     gap: _spacing,
   },
   stepLabel: {

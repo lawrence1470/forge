@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -10,26 +10,16 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Dimensions,
+  ScrollView,
 } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
 import { router } from 'expo-router';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  withDelay,
-  makeMutable,
-  Easing,
-} from 'react-native-reanimated';
+import { makeMutable } from 'react-native-reanimated';
 import { supabase } from '@/lib/supabase';
 import { Brand, Spacing, BorderRadius, Typography } from '@/constants/theme';
 import { BackButton } from '@/components/BackButton';
 import Orb from '@/components/Orb';
-
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-const BOTTOM_SHEET_HEIGHT = 380;
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -43,24 +33,6 @@ export default function AuthScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [magicLinkSent, setMagicLinkSent] = useState(false);
   const orbIntensity = useMemo(() => makeMutable(0.4), []);
-
-  // Bottom sheet animation
-  const bottomSheetY = useSharedValue(BOTTOM_SHEET_HEIGHT);
-
-  useEffect(() => {
-    // Animate bottom sheet up on mount with smooth easing
-    bottomSheetY.value = withDelay(
-      200,
-      withTiming(0, {
-        duration: 500,
-        easing: Easing.out(Easing.cubic),
-      })
-    );
-  }, []);
-
-  const bottomSheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: bottomSheetY.value }],
-  }));
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
@@ -139,59 +111,73 @@ export default function AuthScreen() {
             <Text style={styles.logo}>FORGE</Text>
             <View style={styles.headerSpacer} />
           </View>
+
           <View style={styles.magicLinkContent}>
-            <View style={styles.iconContainer}>
-              <View style={styles.iconRing}>
-                <Text style={styles.checkIcon}>✉️</Text>
-              </View>
-              <View style={styles.checkBadge}>
-                <Text style={styles.checkMark}>✓</Text>
-              </View>
+            {/* Orb background */}
+            <View style={styles.magicLinkOrbWrapper}>
+              <Orb
+                hue={140}
+                intensity={orbIntensity}
+                autoRotate={true}
+                hueByIntensity={true}
+                width={280}
+                height={280}
+              />
             </View>
 
-            <Text style={styles.title}>Check Your Inbox</Text>
+            <View style={styles.magicLinkInner}>
+              <Text style={styles.successEyebrow}>MAGIC LINK SENT</Text>
+              <Text style={styles.successTitle}>Check Your Inbox</Text>
+              <Text style={styles.successSubtitle}>
+                We sent a sign-in link to
+              </Text>
+              <Text style={styles.emailHighlight}>{email}</Text>
 
-            <View style={styles.emailPill}>
-              <Text style={styles.emailPillText}>{email}</Text>
+              <View style={styles.stepsContainer}>
+                <View style={styles.stepRow}>
+                  <View style={styles.stepIndicator}>
+                    <View style={styles.stepDot} />
+                    <View style={styles.stepLine} />
+                  </View>
+                  <View style={styles.stepContent}>
+                    <Text style={styles.stepLabel}>STEP 1</Text>
+                    <Text style={styles.stepText}>Open your email app</Text>
+                  </View>
+                </View>
+
+                <View style={styles.stepRow}>
+                  <View style={styles.stepIndicator}>
+                    <View style={styles.stepDot} />
+                    <View style={styles.stepLine} />
+                  </View>
+                  <View style={styles.stepContent}>
+                    <Text style={styles.stepLabel}>STEP 2</Text>
+                    <Text style={styles.stepText}>Tap the magic link we sent</Text>
+                  </View>
+                </View>
+
+                <View style={styles.stepRow}>
+                  <View style={styles.stepIndicator}>
+                    <View style={[styles.stepDot, styles.stepDotSuccess]} />
+                  </View>
+                  <View style={styles.stepContent}>
+                    <Text style={[styles.stepLabel, styles.stepLabelSuccess]}>DONE</Text>
+                    <Text style={styles.stepText}>You're in!</Text>
+                  </View>
+                </View>
+              </View>
             </View>
-
-            <View style={styles.stepsContainer}>
-              <View style={styles.step}>
-                <View style={styles.stepNumber}>
-                  <Text style={styles.stepNumberText}>1</Text>
-                </View>
-                <Text style={styles.stepText}>Open your email app</Text>
-              </View>
-              <View style={styles.stepDivider} />
-              <View style={styles.step}>
-                <View style={styles.stepNumber}>
-                  <Text style={styles.stepNumberText}>2</Text>
-                </View>
-                <Text style={styles.stepText}>Tap the magic link we sent</Text>
-              </View>
-              <View style={styles.stepDivider} />
-              <View style={styles.step}>
-                <View style={styles.stepNumber}>
-                  <Text style={styles.stepNumberText}>3</Text>
-                </View>
-                <Text style={styles.stepText}>{"You're in!"}</Text>
-              </View>
-            </View>
-
-            <Text style={styles.hint}>
-              {"Didn't receive it? Check your spam folder"}
-            </Text>
 
             <View style={styles.magicLinkActions}>
               <Pressable
-                style={({ pressed }) => [styles.secondaryButton, pressed && styles.buttonPressed]}
+                style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}
                 onPress={handleMagicLink}
                 disabled={isLoading}
               >
                 {isLoading ? (
-                  <ActivityIndicator color={Brand.text} size="small" />
+                  <ActivityIndicator color="#000000" size="small" />
                 ) : (
-                  <Text style={styles.secondaryButtonText}>Resend Link</Text>
+                  <Text style={styles.primaryButtonText}>Resend Link</Text>
                 )}
               </Pressable>
 
@@ -211,97 +197,103 @@ export default function AuthScreen() {
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <BackButton />
-          <Text style={styles.logo}>FORGE</Text>
-          <View style={styles.headerSpacer} />
-        </View>
-
-        {/* Title section with orb behind it */}
-        <View style={styles.titleSection}>
-          <View style={styles.orbWrapper}>
-            <Orb
-              hue={120}
-              intensity={orbIntensity}
-              autoRotate={true}
-              hueByIntensity={true}
-              width={320}
-              height={320}
-            />
-          </View>
-          <Text style={styles.eyebrow}>YOUR PLAN IS READY</Text>
-          <Text style={styles.title}>Unlock Your{'\n'}Workout Plan</Text>
-          <Text style={styles.subtitle}>
-            Sign in to see your personalized training program built just for you
-          </Text>
-        </View>
-
-        {/* Animated bottom sheet */}
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardAvoid}
         >
-          <Animated.View style={[styles.bottomSheet, bottomSheetStyle]}>
-            <View style={styles.bottomSheetHandle} />
-
-            <Pressable
-              style={({ pressed }) => [
-                styles.googleButton,
-                pressed && styles.buttonPressed,
-                isLoading && styles.disabled,
-              ]}
-              onPress={handleGoogleSignIn}
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <ActivityIndicator color="#1A1A1A" />
-              ) : (
-                <>
-                  <Text style={styles.googleIcon}>G</Text>
-                  <Text style={styles.googleButtonText}>Continue with Google</Text>
-                </>
-              )}
-            </Pressable>
-
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or</Text>
-              <View style={styles.dividerLine} />
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.header}>
+              <BackButton />
+              <Text style={styles.logo}>FORGE</Text>
+              <View style={styles.headerSpacer} />
             </View>
 
-            <View style={styles.emailSection}>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your email"
-                placeholderTextColor="#999999"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                editable={!isLoading}
-              />
+            {/* Hero section with orb */}
+            <View style={styles.heroSection}>
+              <View style={styles.orbWrapper}>
+                <Orb
+                  hue={120}
+                  intensity={orbIntensity}
+                  autoRotate={true}
+                  hueByIntensity={true}
+                  width={300}
+                  height={300}
+                />
+              </View>
+              <View style={styles.textContent}>
+                <Text style={styles.eyebrow}>YOUR PLAN IS READY</Text>
+                <Text style={styles.title}>Unlock Your{'\n'}Workout Plan</Text>
+                <Text style={styles.subtitle}>
+                  Sign in to see your personalized training program
+                </Text>
+              </View>
+            </View>
+
+            {/* Auth form */}
+            <View style={styles.authSection}>
               <Pressable
                 style={({ pressed }) => [
-                  styles.primaryButton,
+                  styles.googleButton,
                   pressed && styles.buttonPressed,
                   isLoading && styles.disabled,
                 ]}
-                onPress={handleMagicLink}
+                onPress={handleGoogleSignIn}
                 disabled={isLoading}
               >
                 {isLoading ? (
-                  <ActivityIndicator color="#000000" />
+                  <ActivityIndicator color={Brand.text} />
                 ) : (
-                  <Text style={styles.primaryButtonText}>Send Magic Link</Text>
+                  <>
+                    <Text style={styles.googleIcon}>G</Text>
+                    <Text style={styles.googleButtonText}>Continue with Google</Text>
+                  </>
                 )}
               </Pressable>
-            </View>
 
-            <Text style={styles.terms}>
-              By continuing, you agree to our Terms of Service and Privacy Policy
-            </Text>
-          </Animated.View>
+              <View style={styles.divider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>or</Text>
+                <View style={styles.dividerLine} />
+              </View>
+
+              <View style={styles.emailSection}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your email"
+                  placeholderTextColor={Brand.textTertiary}
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  editable={!isLoading}
+                />
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.primaryButton,
+                    pressed && styles.buttonPressed,
+                    isLoading && styles.disabled,
+                  ]}
+                  onPress={handleMagicLink}
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <ActivityIndicator color="#000000" />
+                  ) : (
+                    <Text style={styles.primaryButtonText}>Send Magic Link</Text>
+                  )}
+                </Pressable>
+              </View>
+
+              <Text style={styles.terms}>
+                By continuing, you agree to our Terms of Service and Privacy Policy
+              </Text>
+            </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
@@ -313,14 +305,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Brand.background,
   },
-  magicLinkContent: {
-    flex: 1,
-    paddingHorizontal: Spacing.xl,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   safeArea: {
     flex: 1,
+  },
+  keyboardAvoid: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   header: {
     flexDirection: 'row',
@@ -328,7 +320,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
+    paddingBottom: Spacing.sm,
   },
   logo: {
     ...Typography.logo,
@@ -338,17 +330,10 @@ const styles = StyleSheet.create({
   headerSpacer: {
     width: 44,
   },
-  keyboardAvoid: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  titleSection: {
-    flex: 1,
+  heroSection: {
     alignItems: 'center',
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.lg,
+    paddingTop: Spacing.md,
     position: 'relative',
   },
   orbWrapper: {
@@ -356,21 +341,11 @@ const styles = StyleSheet.create({
     top: 0,
     opacity: 0.5,
   },
-  bottomSheet: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: BorderRadius.xl,
-    borderTopRightRadius: BorderRadius.xl,
-    paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.xxl,
-  },
-  bottomSheetHandle: {
-    width: 40,
-    height: 4,
-    backgroundColor: 'rgba(0, 0, 0, 0.15)',
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginBottom: Spacing.lg,
+  textContent: {
+    alignItems: 'center',
+    zIndex: 1,
+    paddingTop: Spacing.xxl,
+    paddingBottom: Spacing.xl,
   },
   eyebrow: {
     fontSize: 12,
@@ -391,16 +366,23 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: Spacing.sm,
   },
+  authSection: {
+    flex: 1,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.xl,
+    paddingBottom: Spacing.xxl,
+    justifyContent: 'flex-end',
+  },
   googleButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#1A1A1A',
     borderWidth: 1,
-    borderColor: 'rgba(0, 0, 0, 0.15)',
+    borderColor: '#333333',
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
-    borderRadius: BorderRadius.full,
+    borderRadius: BorderRadius.lg,
     width: '100%',
     gap: Spacing.sm,
   },
@@ -411,7 +393,7 @@ const styles = StyleSheet.create({
   },
   googleButtonText: {
     ...Typography.labelLarge,
-    color: '#1A1A1A',
+    color: Brand.text,
   },
   buttonPressed: {
     opacity: 0.8,
@@ -429,11 +411,11 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   dividerText: {
     ...Typography.bodySmall,
-    color: '#888888',
+    color: Brand.textTertiary,
     paddingHorizontal: Spacing.md,
   },
   emailSection: {
@@ -441,36 +423,127 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   input: {
-    backgroundColor: '#F5F5F5',
+    backgroundColor: '#1A1A1A',
     borderWidth: 1,
-    borderColor: 'rgba(0, 0, 0, 0.1)',
+    borderColor: '#333333',
     borderRadius: BorderRadius.lg,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     ...Typography.bodyMedium,
-    color: '#1A1A1A',
+    color: Brand.text,
   },
   primaryButton: {
     backgroundColor: Brand.primary,
     paddingVertical: Spacing.md + 2,
-    borderRadius: BorderRadius.full,
+    borderRadius: BorderRadius.lg,
     alignItems: 'center',
   },
   primaryButtonText: {
     ...Typography.labelLarge,
     color: '#000000',
   },
-  secondaryButton: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    paddingVertical: Spacing.md,
-    borderRadius: BorderRadius.full,
-    alignItems: 'center',
+  terms: {
+    ...Typography.labelSmall,
+    color: Brand.textTertiary,
+    textAlign: 'center',
+    marginTop: Spacing.lg,
+    lineHeight: 18,
   },
-  secondaryButtonText: {
-    ...Typography.labelLarge,
+  // Magic link sent screen styles
+  magicLinkContent: {
+    flex: 1,
+    paddingHorizontal: Spacing.xl,
+  },
+  magicLinkOrbWrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    opacity: 0.5,
+  },
+  magicLinkInner: {
+    flex: 1,
+    alignItems: 'center',
+    paddingTop: Spacing.xxl + Spacing.xl,
+    zIndex: 1,
+  },
+  successEyebrow: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 2,
+    color: Brand.primary,
+    marginBottom: Spacing.sm,
+  },
+  successTitle: {
+    ...Typography.displayMedium,
     color: Brand.text,
+    textAlign: 'center',
+    marginBottom: Spacing.md,
+  },
+  successSubtitle: {
+    ...Typography.bodyLarge,
+    color: Brand.textSecondary,
+    textAlign: 'center',
+  },
+  emailHighlight: {
+    ...Typography.bodyLarge,
+    color: Brand.text,
+    fontWeight: '600',
+    marginBottom: Spacing.xl,
+  },
+  stepsContainer: {
+    width: '100%',
+    paddingLeft: Spacing.sm,
+  },
+  stepRow: {
+    flexDirection: 'row',
+  },
+  stepIndicator: {
+    alignItems: 'center',
+    width: 24,
+    marginRight: Spacing.md,
+  },
+  stepDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#333333',
+    borderWidth: 2,
+    borderColor: '#444444',
+  },
+  stepDotSuccess: {
+    backgroundColor: Brand.primary,
+    borderColor: Brand.primary,
+  },
+  stepLine: {
+    width: 2,
+    flex: 1,
+    backgroundColor: '#333333',
+    marginVertical: 4,
+  },
+  stepContent: {
+    flex: 1,
+    paddingBottom: Spacing.lg,
+  },
+  stepLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    color: Brand.textTertiary,
+    marginBottom: 2,
+  },
+  stepLabelSuccess: {
+    color: Brand.primary,
+  },
+  stepText: {
+    ...Typography.bodyMedium,
+    color: Brand.text,
+  },
+  magicLinkActions: {
+    width: '100%',
+    gap: Spacing.md,
+    paddingBottom: Spacing.xxl,
   },
   textButton: {
     paddingVertical: Spacing.sm,
@@ -479,113 +552,5 @@ const styles = StyleSheet.create({
   textButtonText: {
     ...Typography.bodyMedium,
     color: Brand.textSecondary,
-  },
-  terms: {
-    ...Typography.labelSmall,
-    color: '#888888',
-    textAlign: 'center',
-    marginTop: Spacing.lg,
-    lineHeight: 18,
-  },
-  // Magic link sent screen styles
-  iconContainer: {
-    position: 'relative',
-    marginBottom: Spacing.xl,
-  },
-  iconRing: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkIcon: {
-    fontSize: 44,
-  },
-  checkBadge: {
-    position: 'absolute',
-    bottom: 0,
-    right: -4,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Brand.accentGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: Brand.background,
-  },
-  checkMark: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  emailPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: BorderRadius.full,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    marginTop: Spacing.md,
-    marginBottom: Spacing.xl,
-  },
-  emailPillText: {
-    ...Typography.labelMedium,
-    color: Brand.text,
-  },
-  stepsContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.lg,
-    width: '100%',
-    gap: Spacing.sm,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  step: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-  },
-  stepNumber: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepNumberText: {
-    ...Typography.labelSmall,
-    color: Brand.textSecondary,
-  },
-  stepText: {
-    ...Typography.bodyMedium,
-    color: Brand.text,
-    flex: 1,
-  },
-  stepDivider: {
-    width: 1,
-    height: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    marginLeft: 13,
-  },
-  hint: {
-    ...Typography.bodySmall,
-    color: Brand.textTertiary,
-    textAlign: 'center',
-    marginTop: Spacing.xl,
-    lineHeight: 20,
-  },
-  magicLinkActions: {
-    width: '100%',
-    gap: Spacing.md,
-    marginTop: Spacing.xl,
   },
 });
