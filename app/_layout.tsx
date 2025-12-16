@@ -8,7 +8,7 @@ import * as Linking from 'expo-linking';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { isOnboardingComplete, resetOnboarding } from '@/lib/storage';
+import { isOnboardingComplete, resetOnboarding, isHowItWorksSeen, resetHowItWorks, isWelcomeSeen, resetWelcome } from '@/lib/storage';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { Brand } from '@/constants/theme';
@@ -35,6 +35,8 @@ function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const { session, user, isLoading: authLoading } = useAuth();
   const [isReady, setIsReady] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(true);
 
   // Handle deep link for magic link callback
@@ -67,18 +69,28 @@ function RootLayoutNav() {
     return () => subscription.remove();
   }, []);
 
-  // Check onboarding status
+  // Check welcome, how-it-works, and onboarding status
   useEffect(() => {
     async function prepare() {
       try {
-        // DEV: Uncomment next line to force-reset onboarding for testing
+        // DEV: Uncomment next lines to force-reset for testing
+        await resetWelcome();
+        await resetHowItWorks();
         await resetOnboarding();
 
-        const completed = await isOnboardingComplete();
-        console.log('Onboarding completed:', completed);
-        setShowOnboarding(!completed);
+        const welcomeSeen = await isWelcomeSeen();
+        const howItWorksSeen = await isHowItWorksSeen();
+        const onboardingCompleted = await isOnboardingComplete();
+
+        console.log('Welcome seen:', welcomeSeen);
+        console.log('How it works seen:', howItWorksSeen);
+        console.log('Onboarding completed:', onboardingCompleted);
+
+        setShowWelcome(!welcomeSeen);
+        setShowHowItWorks(!howItWorksSeen);
+        setShowOnboarding(!onboardingCompleted);
       } catch (e) {
-        console.error('Error checking onboarding status:', e);
+        console.error('Error checking app status:', e);
       } finally {
         setIsReady(true);
         await SplashScreen.hideAsync();
@@ -92,7 +104,11 @@ function RootLayoutNav() {
   useEffect(() => {
     if (!isReady || authLoading) return;
 
-    if (showOnboarding) {
+    if (showWelcome) {
+      router.replace('/welcome');
+    } else if (showHowItWorks) {
+      router.replace('/how-it-works');
+    } else if (showOnboarding) {
       router.replace('/onboarding');
     } else if (!session) {
       // Not signed in - go to tabs (guest mode with footer)
@@ -106,7 +122,7 @@ function RootLayoutNav() {
         router.replace('/(tabs)');
       }
     }
-  }, [isReady, authLoading, showOnboarding, session, user]);
+  }, [isReady, authLoading, showWelcome, showHowItWorks, showOnboarding, session, user]);
 
   if (!isReady || authLoading) {
     return (
@@ -119,6 +135,8 @@ function RootLayoutNav() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? CustomDarkTheme : DefaultTheme}>
       <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+        <Stack.Screen name="how-it-works" options={{ animation: 'fade' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         <Stack.Screen name="auth" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="profile-setup" options={{ animation: 'slide_from_right' }} />

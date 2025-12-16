@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, SafeAreaView, Pressable, KeyboardAvoidingView, 
 import { router } from 'expo-router';
 
 import {
-  WelcomeScreen,
   FitnessGoalScreen,
   ExperienceScreen,
   ScheduleScreen,
@@ -38,7 +37,6 @@ import {
 import { Brand, Spacing } from '@/constants/theme';
 
 type OnboardingStep =
-  | 'welcome'
   | 'fitness_goal'
   | 'experience'
   | 'schedule'
@@ -48,7 +46,6 @@ type OnboardingStep =
   | 'limitations';
 
 const STEP_ORDER: OnboardingStep[] = [
-  'welcome',
   'fitness_goal',
   'experience',
   'schedule',
@@ -58,12 +55,11 @@ const STEP_ORDER: OnboardingStep[] = [
   'limitations',
 ];
 
-// Total steps excluding welcome (welcome doesn't show nav)
 const TOTAL_NAV_STEPS = 7;
 
 export default function OnboardingScreen() {
   const [isLoading, setIsLoading] = useState(true);
-  const [currentStep, setCurrentStep] = useState<OnboardingStep>('welcome');
+  const [currentStep, setCurrentStep] = useState<OnboardingStep>('fitness_goal');
   const [data, setData] = useState<OnboardingData>(DEFAULT_ONBOARDING_DATA);
 
   // For body stats, we use strings to handle input
@@ -71,8 +67,8 @@ export default function OnboardingScreen() {
   const [targetWeightInput, setTargetWeightInput] = useState('');
 
   const currentStepIndex = STEP_ORDER.indexOf(currentStep);
-  // Nav step is 1-based and excludes welcome screen
-  const navStep = currentStepIndex; // welcome=0, fitness_goal=1, etc.
+  // Nav step is 1-based
+  const navStep = currentStepIndex + 1;
 
   // Load saved progress and data on mount
   useEffect(() => {
@@ -185,8 +181,6 @@ export default function OnboardingScreen() {
   // Check if we can proceed (validation per step)
   const canProceed = (): boolean => {
     switch (currentStep) {
-      case 'welcome':
-        return true;
       case 'fitness_goal':
         return !!data.fitnessGoal;
       case 'experience':
@@ -213,11 +207,6 @@ export default function OnboardingScreen() {
         <ActivityIndicator size="large" color={Brand.primary} />
       </View>
     );
-  }
-
-  // Welcome screen has its own layout
-  if (currentStep === 'welcome') {
-    return <WelcomeScreen onNext={goToNextStep} />;
   }
 
   // Render content based on current step
@@ -322,7 +311,7 @@ export default function OnboardingScreen() {
           <OnboardingNav
             currentStep={navStep}
             totalSteps={TOTAL_NAV_STEPS}
-            onBack={currentStepIndex > 1 ? goToPreviousStep : undefined}
+            onBack={currentStepIndex > 0 ? goToPreviousStep : undefined}
           />
 
           {/* Content - changes per step */}

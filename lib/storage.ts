@@ -1,9 +1,39 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { OnboardingData, DEFAULT_ONBOARDING_DATA } from '@/types/onboarding';
 
+const WELCOME_SEEN_KEY = '@forge/welcome_seen';
+const HOW_IT_WORKS_KEY = '@forge/how_it_works_seen';
 const ONBOARDING_COMPLETE_KEY = '@forge/onboarding_complete';
 const ONBOARDING_DATA_KEY = '@forge/onboarding_data';
 const ONBOARDING_PROGRESS_KEY = '@forge/onboarding_progress';
+
+// Welcome screen
+export async function setWelcomeSeen(): Promise<void> {
+  await AsyncStorage.setItem(WELCOME_SEEN_KEY, 'true');
+}
+
+export async function isWelcomeSeen(): Promise<boolean> {
+  const value = await AsyncStorage.getItem(WELCOME_SEEN_KEY);
+  return value === 'true';
+}
+
+export async function resetWelcome(): Promise<void> {
+  await AsyncStorage.removeItem(WELCOME_SEEN_KEY);
+}
+
+// How It Works intro screens
+export async function setHowItWorksSeen(): Promise<void> {
+  await AsyncStorage.setItem(HOW_IT_WORKS_KEY, 'true');
+}
+
+export async function isHowItWorksSeen(): Promise<boolean> {
+  const value = await AsyncStorage.getItem(HOW_IT_WORKS_KEY);
+  return value === 'true';
+}
+
+export async function resetHowItWorks(): Promise<void> {
+  await AsyncStorage.removeItem(HOW_IT_WORKS_KEY);
+}
 
 export async function setOnboardingComplete(): Promise<void> {
   await AsyncStorage.setItem(ONBOARDING_COMPLETE_KEY, 'true');
