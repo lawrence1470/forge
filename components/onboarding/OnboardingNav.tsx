@@ -19,13 +19,9 @@ type AnimatedIconProps = {
 
 // Step configuration with Lucide icons (matches STEP_ORDER in onboarding.tsx)
 const STEP_CONFIG: { icon: string; label: string }[] = [
-  { icon: "Target", label: "GOAL" },           // fitness_goal
-  { icon: "TrendingUp", label: "EXPERIENCE" }, // experience
-  { icon: "Calendar", label: "SCHEDULE" },     // schedule
-  { icon: "Dumbbell", label: "EQUIPMENT" },    // equipment
-  { icon: "Focus", label: "FOCUS" },           // focus_areas
-  { icon: "Scale", label: "STATS" },           // body_stats
-  { icon: "ShieldCheck", label: "LIMITS" },    // limitations
+  { icon: "Dumbbell", label: "GEAR" },    // equipment
+  { icon: "Target", label: "FOCUS" },     // muscle_focus
+  { icon: "Clock", label: "TIME" },       // duration
 ];
 
 // Constants - compact spacing
@@ -40,6 +36,7 @@ function AnimatedIcon({
   size = 18,
   ...rest
 }: AnimatedIconProps) {
+  // eslint-disable-next-line import/namespace
   const IconComponent = icons[name as keyof typeof icons];
   if (!IconComponent) return null;
   // @ts-ignore - motifySvg type issue

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -28,10 +28,14 @@ const redirectUri = AuthSession.makeRedirectUri({
   path: 'auth/callback',
 });
 
+const OTP_LENGTH = 6;
+
 export default function AuthScreen() {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [magicLinkSent, setMagicLinkSent] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
+  const inputRefs = useRef<(TextInput | null)[]>([]);
   const orbIntensity = useMemo(() => makeMutable(0.4), []);
 
   const handleGoogleSignIn = async () => {
@@ -76,7 +80,7 @@ export default function AuthScreen() {
     }
   };
 
-  const handleMagicLink = async () => {
+  const handleSendOtp = async () => {
     if (!email.trim()) {
       Alert.alert('Email Required', 'Please enter your email address.');
       return;
@@ -86,109 +90,180 @@ export default function AuthScreen() {
     try {
       const { error } = await supabase.auth.signInWithOtp({
         email: email.trim(),
-        options: {
-          emailRedirectTo: redirectUri,
-        },
       });
 
       if (error) throw error;
 
-      setMagicLinkSent(true);
+      setOtpSent(true);
+      // Focus first OTP input after transition
+      setTimeout(() => inputRefs.current[0]?.focus(), 100);
     } catch (error) {
-      Alert.alert('Error', 'Failed to send magic link. Please try again.');
+      Alert.alert('Error', 'Failed to send verification code. Please try again.');
       console.error(error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (magicLinkSent) {
+  const handleVerifyOtp = async () => {
+    const otpCode = otp.join('');
+    if (otpCode.length !== OTP_LENGTH) {
+      Alert.alert('Invalid Code', 'Please enter the complete 6-digit code.');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token: otpCode,
+        type: 'email',
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        router.replace('/profile-setup');
+      }
+    } catch (error) {
+      Alert.alert('Invalid Code', 'The code you entered is incorrect or expired. Please try again.');
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleOtpChange = (text: string, index: number) => {
+    // Only allow digits
+    const digit = text.replace(/[^0-9]/g, '').slice(-1);
+
+    const newOtp = [...otp];
+    newOtp[index] = digit;
+    setOtp(newOtp);
+
+    // Auto-advance to next input
+    if (digit && index < OTP_LENGTH - 1) {
+      inputRefs.current[index + 1]?.focus();
+    }
+
+    // Auto-submit when all digits entered
+    if (digit && index === OTP_LENGTH - 1) {
+      const fullCode = newOtp.join('');
+      if (fullCode.length === OTP_LENGTH) {
+        handleVerifyOtp();
+      }
+    }
+  };
+
+  const handleOtpKeyPress = (e: { nativeEvent: { key: string } }, index: number) => {
+    // Handle backspace - move to previous input
+    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setOtp(Array(OTP_LENGTH).fill(''));
+    await handleSendOtp();
+  };
+
+  if (otpSent) {
     return (
       <View style={styles.container}>
         <SafeAreaView style={styles.safeArea}>
-          <View style={styles.header}>
-            <BackButton onPress={() => setMagicLinkSent(false)} />
-            <Text style={styles.logo}>FORGE</Text>
-            <View style={styles.headerSpacer} />
-          </View>
-
-          <View style={styles.magicLinkContent}>
-            {/* Orb background */}
-            <View style={styles.magicLinkOrbWrapper}>
-              <Orb
-                hue={140}
-                intensity={orbIntensity}
-                autoRotate={true}
-                hueByIntensity={true}
-                width={280}
-                height={280}
-              />
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.keyboardAvoid}
+          >
+            <View style={styles.header}>
+              <BackButton onPress={() => {
+                setOtpSent(false);
+                setOtp(Array(OTP_LENGTH).fill(''));
+              }} />
+              <Text style={styles.logo}>FORGE</Text>
+              <View style={styles.headerSpacer} />
             </View>
 
-            <View style={styles.magicLinkInner}>
-              <Text style={styles.successEyebrow}>MAGIC LINK SENT</Text>
-              <Text style={styles.successTitle}>Check Your Inbox</Text>
-              <Text style={styles.successSubtitle}>
-                We sent a sign-in link to
-              </Text>
-              <Text style={styles.emailHighlight}>{email}</Text>
+            <View style={styles.otpContent}>
+              {/* Orb background */}
+              <View style={styles.otpOrbWrapper}>
+                <Orb
+                  hue={140}
+                  intensity={orbIntensity}
+                  autoRotate={true}
+                  hueByIntensity={true}
+                  width={280}
+                  height={280}
+                />
+              </View>
 
-              <View style={styles.stepsContainer}>
-                <View style={styles.stepRow}>
-                  <View style={styles.stepIndicator}>
-                    <View style={styles.stepDot} />
-                    <View style={styles.stepLine} />
-                  </View>
-                  <View style={styles.stepContent}>
-                    <Text style={styles.stepLabel}>STEP 1</Text>
-                    <Text style={styles.stepText}>Open your email app</Text>
-                  </View>
-                </View>
+              <View style={styles.otpInner}>
+                <Text style={styles.successEyebrow}>VERIFICATION CODE</Text>
+                <Text style={styles.successTitle}>Enter Code</Text>
+                <Text style={styles.successSubtitle}>
+                  We sent a 6-digit code to
+                </Text>
+                <Text style={styles.emailHighlight}>{email}</Text>
 
-                <View style={styles.stepRow}>
-                  <View style={styles.stepIndicator}>
-                    <View style={styles.stepDot} />
-                    <View style={styles.stepLine} />
-                  </View>
-                  <View style={styles.stepContent}>
-                    <Text style={styles.stepLabel}>STEP 2</Text>
-                    <Text style={styles.stepText}>Tap the magic link we sent</Text>
-                  </View>
-                </View>
-
-                <View style={styles.stepRow}>
-                  <View style={styles.stepIndicator}>
-                    <View style={[styles.stepDot, styles.stepDotSuccess]} />
-                  </View>
-                  <View style={styles.stepContent}>
-                    <Text style={[styles.stepLabel, styles.stepLabelSuccess]}>DONE</Text>
-                    <Text style={styles.stepText}>You're in!</Text>
-                  </View>
+                {/* OTP Input */}
+                <View style={styles.otpInputContainer}>
+                  {Array.from({ length: OTP_LENGTH }).map((_, index) => (
+                    <TextInput
+                      key={index}
+                      ref={(ref) => { inputRefs.current[index] = ref; }}
+                      style={[
+                        styles.otpInput,
+                        otp[index] && styles.otpInputFilled,
+                      ]}
+                      value={otp[index]}
+                      onChangeText={(text) => handleOtpChange(text, index)}
+                      onKeyPress={(e) => handleOtpKeyPress(e, index)}
+                      keyboardType="number-pad"
+                      maxLength={1}
+                      selectTextOnFocus
+                      editable={!isLoading}
+                    />
+                  ))}
                 </View>
               </View>
-            </View>
 
-            <View style={styles.magicLinkActions}>
-              <Pressable
-                style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}
-                onPress={handleMagicLink}
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <ActivityIndicator color="#000000" size="small" />
-                ) : (
-                  <Text style={styles.primaryButtonText}>Resend Link</Text>
-                )}
-              </Pressable>
+              <View style={styles.otpActions}>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.primaryButton,
+                    pressed && styles.buttonPressed,
+                    isLoading && styles.disabled,
+                  ]}
+                  onPress={handleVerifyOtp}
+                  disabled={isLoading || otp.join('').length !== OTP_LENGTH}
+                >
+                  {isLoading ? (
+                    <ActivityIndicator color="#000000" size="small" />
+                  ) : (
+                    <Text style={styles.primaryButtonText}>Verify</Text>
+                  )}
+                </Pressable>
 
-              <Pressable
-                style={({ pressed }) => [styles.textButton, pressed && styles.buttonPressed]}
-                onPress={() => setMagicLinkSent(false)}
-              >
-                <Text style={styles.textButtonText}>Use Different Email</Text>
-              </Pressable>
+                <Pressable
+                  style={({ pressed }) => [styles.textButton, pressed && styles.buttonPressed]}
+                  onPress={handleResendOtp}
+                  disabled={isLoading}
+                >
+                  <Text style={styles.textButtonText}>Resend Code</Text>
+                </Pressable>
+
+                <Pressable
+                  style={({ pressed }) => [styles.textButton, pressed && styles.buttonPressed]}
+                  onPress={() => {
+                    setOtpSent(false);
+                    setOtp(Array(OTP_LENGTH).fill(''));
+                  }}
+                >
+                  <Text style={styles.textButtonText}>Use Different Email</Text>
+                </Pressable>
+              </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </View>
     );
@@ -278,13 +353,13 @@ export default function AuthScreen() {
                     pressed && styles.buttonPressed,
                     isLoading && styles.disabled,
                   ]}
-                  onPress={handleMagicLink}
+                  onPress={handleSendOtp}
                   disabled={isLoading}
                 >
                   {isLoading ? (
                     <ActivityIndicator color="#000000" />
                   ) : (
-                    <Text style={styles.primaryButtonText}>Send Magic Link</Text>
+                    <Text style={styles.primaryButtonText}>Send Code</Text>
                   )}
                 </Pressable>
               </View>
@@ -449,12 +524,12 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
     lineHeight: 18,
   },
-  // Magic link sent screen styles
-  magicLinkContent: {
+  // OTP verification screen styles
+  otpContent: {
     flex: 1,
     paddingHorizontal: Spacing.xl,
   },
-  magicLinkOrbWrapper: {
+  otpOrbWrapper: {
     position: 'absolute',
     top: 0,
     left: 0,
@@ -462,7 +537,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     opacity: 0.5,
   },
-  magicLinkInner: {
+  otpInner: {
     flex: 1,
     alignItems: 'center',
     paddingTop: Spacing.xxl + Spacing.xl,
@@ -492,55 +567,29 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: Spacing.xl,
   },
-  stepsContainer: {
-    width: '100%',
-    paddingLeft: Spacing.sm,
-  },
-  stepRow: {
+  otpInputContainer: {
     flexDirection: 'row',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    marginTop: Spacing.md,
   },
-  stepIndicator: {
-    alignItems: 'center',
-    width: 24,
-    marginRight: Spacing.md,
-  },
-  stepDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#333333',
+  otpInput: {
+    width: 48,
+    height: 56,
+    borderRadius: BorderRadius.md,
+    backgroundColor: '#1A1A1A',
     borderWidth: 2,
-    borderColor: '#444444',
-  },
-  stepDotSuccess: {
-    backgroundColor: Brand.primary,
-    borderColor: Brand.primary,
-  },
-  stepLine: {
-    width: 2,
-    flex: 1,
-    backgroundColor: '#333333',
-    marginVertical: 4,
-  },
-  stepContent: {
-    flex: 1,
-    paddingBottom: Spacing.lg,
-  },
-  stepLabel: {
-    fontSize: 10,
+    borderColor: '#333333',
+    fontSize: 24,
     fontWeight: '700',
-    letterSpacing: 1.5,
-    color: Brand.textTertiary,
-    marginBottom: 2,
-  },
-  stepLabelSuccess: {
-    color: Brand.primary,
-  },
-  stepText: {
-    ...Typography.bodyMedium,
     color: Brand.text,
+    textAlign: 'center',
   },
-  magicLinkActions: {
+  otpInputFilled: {
+    borderColor: Brand.primary,
+    backgroundColor: 'rgba(202, 255, 0, 0.05)',
+  },
+  otpActions: {
     width: '100%',
     gap: Spacing.md,
     paddingBottom: Spacing.xxl,

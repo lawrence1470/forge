@@ -3,28 +3,18 @@ import { View, Text, StyleSheet, SafeAreaView, Pressable, KeyboardAvoidingView, 
 import { router } from 'expo-router';
 
 import {
-  FitnessGoalScreen,
-  ExperienceScreen,
-  ScheduleScreen,
   EquipmentScreen,
-  FocusAreasScreen,
-  BodyStatsScreen,
-  LimitationsScreen,
+  MuscleGroupScreen,
+  DurationScreen,
 } from '@/components/onboarding/screens';
 import { OnboardingNav } from '@/components/onboarding/OnboardingNav';
 import {
   OnboardingData,
   DEFAULT_ONBOARDING_DATA,
-  FitnessGoal,
-  ExperienceLevel,
-  AgeRange,
-  WorkoutFrequency,
   WorkoutDuration,
   Equipment,
-  FocusArea,
-  Limitation,
-  WeightUnit,
 } from '@/types/onboarding';
+import { MuscleGroup } from '@/types/workout';
 import {
   saveOnboardingData,
   getOnboardingData,
@@ -36,38 +26,17 @@ import {
 } from '@/lib/storage';
 import { Brand, Spacing } from '@/constants/theme';
 
-type OnboardingStep =
-  | 'fitness_goal'
-  | 'experience'
-  | 'schedule'
-  | 'equipment'
-  | 'focus_areas'
-  | 'body_stats'
-  | 'limitations';
+type OnboardingStep = 'equipment' | 'muscle_focus' | 'duration';
 
-const STEP_ORDER: OnboardingStep[] = [
-  'fitness_goal',
-  'experience',
-  'schedule',
-  'equipment',
-  'focus_areas',
-  'body_stats',
-  'limitations',
-];
-
-const TOTAL_NAV_STEPS = 7;
+const STEP_ORDER: OnboardingStep[] = ['equipment', 'muscle_focus', 'duration'];
+const TOTAL_NAV_STEPS = 3;
 
 export default function OnboardingScreen() {
   const [isLoading, setIsLoading] = useState(true);
-  const [currentStep, setCurrentStep] = useState<OnboardingStep>('fitness_goal');
+  const [currentStep, setCurrentStep] = useState<OnboardingStep>('equipment');
   const [data, setData] = useState<OnboardingData>(DEFAULT_ONBOARDING_DATA);
 
-  // For body stats, we use strings to handle input
-  const [currentWeightInput, setCurrentWeightInput] = useState('');
-  const [targetWeightInput, setTargetWeightInput] = useState('');
-
   const currentStepIndex = STEP_ORDER.indexOf(currentStep);
-  // Nav step is 1-based
   const navStep = currentStepIndex + 1;
 
   // Load saved progress and data on mount
@@ -93,8 +62,8 @@ export default function OnboardingScreen() {
         if (savedProgress) {
           const step = savedProgress.currentStep as OnboardingStep;
 
-          // If user was on the last step (limitations), auto-complete onboarding
-          if (step === 'limitations') {
+          // If user was on the last step (duration), auto-complete onboarding
+          if (step === 'duration') {
             await setOnboardingComplete();
             await clearOnboardingProgress();
             router.replace('/auth');
@@ -104,8 +73,6 @@ export default function OnboardingScreen() {
           if (STEP_ORDER.includes(step)) {
             setCurrentStep(step);
           }
-          setCurrentWeightInput(savedProgress.currentWeightInput || '');
-          setTargetWeightInput(savedProgress.targetWeightInput || '');
         }
       } catch (error) {
         console.error('Error loading onboarding state:', error);
@@ -118,11 +85,9 @@ export default function OnboardingScreen() {
   }, []);
 
   // Helper to save current progress
-  const saveProgress = (step: OnboardingStep, weightCurrent: string, weightTarget: string) => {
+  const saveProgress = (step: OnboardingStep) => {
     saveOnboardingProgress({
       currentStep: step,
-      currentWeightInput: weightCurrent,
-      targetWeightInput: weightTarget,
     });
   };
 
@@ -131,8 +96,7 @@ export default function OnboardingScreen() {
     if (nextIndex < STEP_ORDER.length) {
       const nextStep = STEP_ORDER[nextIndex];
       setCurrentStep(nextStep);
-      // Save progress immediately with the NEW step
-      saveProgress(nextStep, currentWeightInput, targetWeightInput);
+      saveProgress(nextStep);
     } else {
       handleComplete();
     }
@@ -143,21 +107,13 @@ export default function OnboardingScreen() {
     if (prevIndex >= 0) {
       const prevStep = STEP_ORDER[prevIndex];
       setCurrentStep(prevStep);
-      // Save progress immediately with the NEW step
-      saveProgress(prevStep, currentWeightInput, targetWeightInput);
+      saveProgress(prevStep);
     }
   };
 
   const handleComplete = async () => {
-    // Convert weight inputs to numbers
-    const finalData: OnboardingData = {
-      ...data,
-      currentWeight: currentWeightInput ? parseFloat(currentWeightInput) : null,
-      targetWeight: targetWeightInput ? parseFloat(targetWeightInput) : null,
-    };
-
     // Save onboarding data and mark complete
-    await saveOnboardingData(finalData);
+    await saveOnboardingData(data);
     await setOnboardingComplete();
     await clearOnboardingProgress();
 
@@ -172,7 +128,6 @@ export default function OnboardingScreen() {
   ) => {
     setData((prev) => {
       const newData = { ...prev, [key]: value };
-      // Save data immediately to storage
       saveOnboardingData(newData);
       return newData;
     });
@@ -181,20 +136,12 @@ export default function OnboardingScreen() {
   // Check if we can proceed (validation per step)
   const canProceed = (): boolean => {
     switch (currentStep) {
-      case 'fitness_goal':
-        return !!data.fitnessGoal;
-      case 'experience':
-        return !!data.experienceLevel && !!data.ageRange;
-      case 'schedule':
-        return !!data.workoutFrequency && !!data.workoutDuration;
       case 'equipment':
         return data.equipment.length > 0;
-      case 'focus_areas':
-        return data.focusAreas.length > 0;
-      case 'body_stats':
-        return true; // Optional
-      case 'limitations':
-        return true; // Optional
+      case 'muscle_focus':
+        return data.focusAreas.length > 0 && data.focusAreas.length <= 4;
+      case 'duration':
+        return !!data.workoutDuration;
       default:
         return true;
     }
@@ -212,40 +159,6 @@ export default function OnboardingScreen() {
   // Render content based on current step
   const renderContent = () => {
     switch (currentStep) {
-      case 'fitness_goal':
-        return (
-          <FitnessGoalScreen
-            value={data.fitnessGoal}
-            onChange={(value: FitnessGoal) => updateData('fitnessGoal', value)}
-          />
-        );
-
-      case 'experience':
-        return (
-          <ExperienceScreen
-            experienceLevel={data.experienceLevel}
-            ageRange={data.ageRange}
-            onExperienceChange={(value: ExperienceLevel) =>
-              updateData('experienceLevel', value)
-            }
-            onAgeChange={(value: AgeRange) => updateData('ageRange', value)}
-          />
-        );
-
-      case 'schedule':
-        return (
-          <ScheduleScreen
-            frequency={data.workoutFrequency}
-            duration={data.workoutDuration}
-            onFrequencyChange={(value: WorkoutFrequency) =>
-              updateData('workoutFrequency', value)
-            }
-            onDurationChange={(value: WorkoutDuration) =>
-              updateData('workoutDuration', value)
-            }
-          />
-        );
-
       case 'equipment':
         return (
           <EquipmentScreen
@@ -254,37 +167,19 @@ export default function OnboardingScreen() {
           />
         );
 
-      case 'focus_areas':
+      case 'muscle_focus':
         return (
-          <FocusAreasScreen
+          <MuscleGroupScreen
             value={data.focusAreas}
-            onChange={(areas: FocusArea[]) => updateData('focusAreas', areas)}
+            onChange={(muscles: MuscleGroup[]) => updateData('focusAreas', muscles)}
           />
         );
 
-      case 'body_stats':
+      case 'duration':
         return (
-          <BodyStatsScreen
-            currentWeight={currentWeightInput}
-            targetWeight={targetWeightInput}
-            weightUnit={data.weightUnit}
-            onCurrentWeightChange={setCurrentWeightInput}
-            onTargetWeightChange={setTargetWeightInput}
-            onUnitChange={(unit: WeightUnit) => updateData('weightUnit', unit)}
-          />
-        );
-
-      case 'limitations':
-        return (
-          <LimitationsScreen
-            value={data.limitations}
-            otherText={data.limitationsOther}
-            onChange={(limitations: Limitation[]) =>
-              updateData('limitations', limitations)
-            }
-            onOtherTextChange={(text: string) =>
-              updateData('limitationsOther', text)
-            }
+          <DurationScreen
+            value={data.workoutDuration}
+            onChange={(duration: WorkoutDuration) => updateData('workoutDuration', duration)}
           />
         );
 
@@ -293,7 +188,7 @@ export default function OnboardingScreen() {
     }
   };
 
-  const isLastStep = currentStep === 'limitations';
+  const isLastStep = currentStep === 'duration';
 
   return (
     <View style={styles.container}>

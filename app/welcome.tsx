@@ -38,7 +38,7 @@ export default function WelcomeScreen() {
             style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
             onPress={handleGetStarted}
           >
-            <Text style={styles.buttonText}>GET STARTED</Text>
+            <Text style={styles.buttonText}>LEARN MORE</Text>
             <Text style={styles.buttonArrow}>→</Text>
           </Pressable>
         </View>

@@ -65,11 +65,9 @@ export async function clearOnboardingData(): Promise<void> {
   await AsyncStorage.removeItem(ONBOARDING_DATA_KEY);
 }
 
-// Onboarding progress (current step + weight inputs)
+// Onboarding progress (current step tracking)
 export interface OnboardingProgress {
   currentStep: string;
-  currentWeightInput: string;
-  targetWeightInput: string;
 }
 
 export async function saveOnboardingProgress(progress: OnboardingProgress): Promise<void> {
