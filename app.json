@@ -51,6 +51,12 @@
         "projectId": "67cfb775-abd3-4b38-b767-bb6560138a63"
       }
     },
-    "owner": "lawrence1470"
+    "owner": "lawrence1470",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/67cfb775-abd3-4b38-b767-bb6560138a63"
+    }
   }
 }
